@@ -2,6 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { initWebMcp } from './services/webMcp';
+
+// Initialize WebMCP tools for AI browser agents
+initWebMcp();
 
 // Handle single-page app query path restoration safely without inline scripts
 if (window.location.search && window.location.search[1] === '/') {

@@ -1,0 +1,45 @@
+# Onecore Pharma
+
+> Purposeful Formulations, Dependable Quality. Onecore Pharma is an Indian pharmaceutical company developing focused prescription medicines and supportive therapies across nine specialized clinical divisions.
+
+Onecore Pharma formulates, manufactures, and distributes pharmaceuticals centered on the clinical needs of patients and healthcare providers. Operations adhere to rigorous cGMP manufacturing protocols, ISO standards, and pharmacovigilance requirements.
+
+## Core Navigation & Corporate Information
+
+- [About Onecore Pharma](https://onecorepharma.in/about): Corporate mission, leadership, research philosophy, and therapeutic strategy.
+- [Areas of Care](https://onecorepharma.in/areas-of-care): Comprehensive portfolio of nine specialized therapeutic divisions.
+- [Quality & Manufacturing](https://onecorepharma.in/quality-manufacturing): Current Good Manufacturing Practice (cGMP), quality control, batch testing, and certified facilities.
+- [Patients & Caregivers](https://onecorepharma.in/patients-caregivers): Patient education, condition awareness, medication guidelines, and caregiver safety resources.
+- [Distribution & Franchise Partnerships](https://onecorepharma.in/partnerships): Commercial distribution, institutional procurement, and PCD pharmaceutical franchise collaborations.
+- [News & Perspectives](https://onecorepharma.in/news): Corporate press releases, portfolio expansions, clinical insights, and regulatory announcements.
+- [Contact Coordinates](https://onecorepharma.in/contact): Corporate headquarters, department email desks, primary telephone, and operating hours.
+
+## Specialized Therapeutic Divisions (Areas of Care)
+
+- [CYTOS — Oncology](https://onecorepharma.in/areas-of-care/cytos): Focused supportive care and targeted therapies for oncology patients.
+- [FEMME — Women’s Health](https://onecorepharma.in/areas-of-care/femme): Comprehensive reproductive wellness, fertility support, obstetric care, and hormonal balance.
+- [NEURIX — Neurology](https://onecorepharma.in/areas-of-care/neurix): Neurological and neuro-nutritional therapies for central and peripheral nerve function.
+- [ORTHEON — Orthopaedics](https://onecorepharma.in/areas-of-care/ortheon): Joint mobility, bone mineralization, cartilage restoration, and musculoskeletal health.
+  - [OneFLEXO Monograph](https://onecorepharma.in/areas-of-care/ortheon/oneflexo): Advanced joint mobility and cartilage protection formulation.
+- [VELLIS — Dermatology](https://onecorepharma.in/areas-of-care/vellis): Evidence-based dermatological care across acne, dermatitis, antifungal therapies, and skin barrier repair.
+- [EYERIX — Ophthalmology](https://onecorepharma.in/areas-of-care/eyerix): Ocular infection, anti-inflammatory drops, tear substitutes, and vision care.
+- [OTIRA — ENT](https://onecorepharma.in/areas-of-care/otira): Specialized formulations for ear, nose, and throat clinical conditions.
+- [PEDIAPLUS — Paediatrics](https://onecorepharma.in/areas-of-care/pediaplus): Child-safe liquid doses, paediatric nutritional supplements, and developmental wellness.
+- [OMNARA — General Medicine](https://onecorepharma.in/areas-of-care/omnara): Core clinical treatments spanning anti-infectives, gastrointestinal health, analgesics, and metabolic care.
+
+## Machine-Readable Coordinates
+
+- Legal Entity: Onecore Pharma Pvt. Ltd.
+- Corporate Headquarters: Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India
+- General & Product Enquiries: info@onecorepharma.in
+- Primary Telephone: +91 8169255034 (Business hours: Monday – Saturday, 10:00 AM – 7:00 PM IST)
+- Medical Safety & Adverse Event Reporting: info@onecorepharma.in
+- XML Sitemap: https://onecorepharma.in/sitemap.xml
+- MCP Service Descriptor: https://onecorepharma.in/.well-known/mcp/server-card.json
+
+## Legal, Regulatory & Compliance
+
+- [Privacy Statement](https://onecorepharma.in/privacy): Data protection, user rights, and cookie compliance in accordance with applicable privacy laws.
+- [Terms of Use & Disclaimer](https://onecorepharma.in/disclaimer): Terms governing website access, medical disclaimers, and regulatory disclosures.
+- [Site Map](https://onecorepharma.in/sitemap): Directory index of all public web pages.
+

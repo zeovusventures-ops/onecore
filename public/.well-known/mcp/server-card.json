@@ -1,0 +1,104 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card.json",
+  "name": "onecore-pharma-mcp",
+  "title": "Onecore Pharma Public MCP Server",
+  "description": "Official read-only Model Context Protocol (MCP) server for Onecore Pharma Pvt. Ltd., providing verified corporate information, specialized therapeutic divisions, public product monographs, and pharmacovigilance contact coordinates.",
+  "version": "1.0.0",
+  "protocolVersion": "2024-11-05",
+  "endpoint": "https://onecorepharma.in/api/mcp",
+  "transport": {
+    "type": "http",
+    "url": "https://onecorepharma.in/api/mcp",
+    "methods": ["POST"]
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "get_company_overview",
+      "description": "Returns verified corporate profile, headquarters address, legal entity details, mission, and operating hours for Onecore Pharma Pvt. Ltd.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_therapeutic_divisions",
+      "description": "Lists all 9 specialized therapeutic divisions (CYTOS, FEMME, NEURIX, ORTHEON, VELLIS, EYERIX, OTIRA, PEDIAPLUS, OMNARA) with clinical focus, slug, and website links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_division_details",
+      "description": "Returns comprehensive clinical focus and formulation details for a specific therapeutic division.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The division slug (e.g. 'cytos', 'femme', 'neurix', 'ortheon', 'vellis', 'eyerix', 'otira', 'pediaplus', 'omnara')",
+            "enum": ["cytos", "femme", "neurix", "ortheon", "vellis", "eyerix", "otira", "pediaplus", "omnara"]
+          }
+        },
+        "required": ["slug"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_public_products",
+      "description": "Searches the public formulation catalog by query string, active ingredient, or therapeutic area.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search term, product name, or formulation keyword"
+          }
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_contact_and_safety_info",
+      "description": "Returns machine-readable contact coordinates for general queries, distribution partnerships, and medical adverse event / pharmacovigilance reporting.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "uri": "onecore://company/overview",
+      "name": "Corporate Overview & Coordinates",
+      "description": "Official company profile, registered office, operating hours, and mission.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "onecore://divisions/list",
+      "name": "Therapeutic Divisions Directory",
+      "description": "Catalog of all 9 specialized therapeutic divisions and their clinical disciplines.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "onecore://safety/pharmacovigilance",
+      "name": "Adverse Event & Pharmacovigilance Protocol",
+      "description": "Official reporting procedures for suspected adverse drug events and medical inquiries.",
+      "mimeType": "text/markdown"
+    }
+  ]
+}
+

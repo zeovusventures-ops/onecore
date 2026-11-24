@@ -243,6 +243,7 @@ function PublicRoutes() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/disclaimer" element={<Disclaimer />} />
+            <Route path="/terms" element={<Navigate to="/disclaimer" replace />} />
             <Route path="/sitemap" element={<Sitemap />} />
 
             {/* Section anchor fallbacks */}

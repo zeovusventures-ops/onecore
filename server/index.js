@@ -23,6 +23,8 @@ import pagesRoutes from './routes/pagesRoutes.js';
 import mediaRoutes from './routes/mediaRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import adminUsersRoutes from './routes/adminUsersRoutes.js';
+import mcpRoutes from './routes/mcpRoutes.js';
+import { seoMiddleware } from './middleware/seoMiddleware.js';
 import { errorHandler } from './middleware/errorMiddleware.js';
 import { testConnection } from './config/db.js';
 
@@ -236,28 +238,26 @@ app.use('/api/admin/media', mediaRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/admin/users', adminUsersRoutes);
+app.use('/api/mcp', mcpRoutes);
 
-// Serve Frontend Static Files
+// Strict 404 for missing API routes
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'API endpoint not found' });
+});
+
+// Serve Frontend Static Assets (index: false ensures page routes pass to seoMiddleware)
+const publicDir = path.resolve(__dirname, '../public');
 const distPath = path.join(__dirname, '../dist');
-if (fs.existsSync(distPath)) {
-  app.use(express.static(distPath));
-  app.get('*', (req, res, next) => {
-    // Strictly prevent HTML catch-all for missing API calls, uploads, or images
-    if (
-      req.path.startsWith('/api') ||
-      req.path.startsWith('/uploads') ||
-      req.path.startsWith('/assets') ||
-      req.path.endsWith('.jpg') ||
-      req.path.endsWith('.jpeg') ||
-      req.path.endsWith('.png') ||
-      req.path.endsWith('.webp') ||
-      req.path.endsWith('.svg')
-    ) {
-      return res.status(404).send('Not found');
-    }
-    res.sendFile(path.join(distPath, 'index.html'));
-  });
+
+if (fs.existsSync(publicDir)) {
+  app.use(express.static(publicDir, { index: false }));
 }
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath, { index: false }));
+}
+
+// SEO, Pre-rendering, Content Negotiation, Link Headers & Real 404 Handler
+app.use(seoMiddleware);
 
 // Error Handling Middleware
 app.use(errorHandler);

@@ -1,0 +1,81 @@
+# Onecore Pharma — Full AI Agent Documentation (llms-full.txt)
+
+> Comprehensive clinical portfolio, therapeutic monographs, quality systems, and operational coordinates for Onecore Pharma Pvt. Ltd.
+
+## 1. Corporate Identity & Overview
+
+Onecore Pharma Pvt. Ltd. is an Indian pharmaceutical enterprise established to bridge pharmaceutical science and everyday patient care. Operating across nine specialized therapeutic divisions, Onecore manufactures and distributes a comprehensive portfolio of prescription formulations and targeted supportive therapies.
+
+### Corporate Coordinates
+- Legal Name: Onecore Pharma Pvt. Ltd.
+- Short Form: Onecore Pharma
+- Corporate Website: https://onecorepharma.in
+- Corporate Address: Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India
+- General & Medical Enquiries: info@onecorepharma.in
+- Commercial & Distribution Partnerships: info@onecorepharma.in
+- Pharmacovigilance & Adverse Event Reporting: info@onecorepharma.in
+- Direct Helpline: +91 8169255034 (Mon – Sat, 10:00 AM – 7:00 PM IST)
+
+---
+
+## 2. Specialized Therapeutic Divisions
+
+### 2.1 CYTOS — Oncology
+- URL: https://onecorepharma.in/areas-of-care/cytos
+- Focus: Supportive care in oncology, cytoprotective agents, and specialized nutrition formulations designed to mitigate adverse impacts of chemotherapy and radiation while maintaining patient vitality.
+
+### 2.2 FEMME — Women’s Health
+- URL: https://onecorepharma.in/areas-of-care/femme
+- Focus: Obstetrics, gynaecology, fertility support, hormonal balancing, pre- and post-natal micronutrition, and polycystic ovarian syndrome (PCOS) supportive management.
+
+### 2.3 NEURIX — Neurology
+- URL: https://onecorepharma.in/areas-of-care/neurix
+- Focus: Neuroprotective formulations, peripheral nerve rejuvenation, cognitive support, and neuro-nutritional formulations targeting cellular vitality in central and peripheral nervous systems.
+
+### 2.4 ORTHEON — Orthopaedics & Musculoskeletal Care
+- URL: https://onecorepharma.in/areas-of-care/ortheon
+- Focus: Joint flexibility, synovial cartilage matrix protection, bone mineral density optimization, and non-opioid musculoskeletal comfort.
+- Featured Formulation: OneFLEXO (https://onecorepharma.in/areas-of-care/ortheon/oneflexo) — Multimodal joint care combining Undenatured Collagen Type II, Rosehip extract, Boswellia serrata, and essential mobility nutrients.
+
+### 2.5 VELLIS — Dermatology
+- URL: https://onecorepharma.in/areas-of-care/vellis
+- Focus: Dermatological science addressing fungal dermatoses, hyperpigmentation, inflammatory acne vulgaris, barrier renewal, and protective emollient care.
+
+### 2.6 EYERIX — Ophthalmology
+- URL: https://onecorepharma.in/areas-of-care/eyerix
+- Focus: Dry eye syndrome, preservative-free tear replenishment, ocular allergy mitigation, anti-infective drops, and retinal antioxidant support.
+
+### 2.7 OTIRA — Ear, Nose & Throat (ENT)
+- URL: https://onecorepharma.in/areas-of-care/otira
+- Focus: Upper respiratory airway support, decongestants, allergic rhinitis care, otic anti-infective formulations, and mucosal healing.
+
+### 2.8 PEDIAPLUS — Paediatrics
+- URL: https://onecorepharma.in/areas-of-care/pediaplus
+- Focus: Palatable paediatric drops, oral suspensions, immune-supportive micronutrients, and growth and developmental therapies tailored to infants and children.
+
+### 2.9 OMNARA — General Medicine
+- URL: https://onecorepharma.in/areas-of-care/omnara
+- Focus: Broad-spectrum antimicrobials, gastrointestinal proton-pump inhibitors, antacids, respiratory mucolytics, and essential metabolic therapies.
+
+---
+
+## 3. Quality Standards & Manufacturing Protocols
+
+Onecore Pharma manufacturing operations operate in full alignment with:
+- Current Good Manufacturing Practice (cGMP) regulations
+- World Health Organization (WHO) GMP guidelines
+- ISO 9001 quality management systems
+- Stringent stability testing (ICH guidelines)
+- Automated high-precision blister packaging and serialization
+
+For detailed quality control protocols, visit: https://onecorepharma.in/quality-manufacturing
+
+---
+
+## 4. Model Context Protocol (MCP) & WebMCP
+
+Onecore Pharma exposes machine-readable endpoints for autonomous agent integration:
+- MCP Server Card: https://onecorepharma.in/.well-known/mcp/server-card.json
+- MCP JSON-RPC 2.0 Endpoint: https://onecorepharma.in/api/mcp
+- Browser WebMCP Tools: available via `window.__ONECORE_WEBMCP__` or `navigator.modelContext` on compatible browser agents.
+

@@ -96,6 +96,22 @@ export default function Footer() {
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
+
+            {/* Direct Machine-Readable Coordinates */}
+            <div className="pt-1 text-[11px] sm:text-xs text-white/90 space-y-0.5">
+              <p>
+                Email:{' '}
+                <a href="mailto:info@onecorepharma.in" className="underline hover:text-white">
+                  info@onecorepharma.in
+                </a>
+              </p>
+              <p>
+                Direct Helpline:{' '}
+                <a href="tel:8169255034" className="underline hover:text-white">
+                  +91 8169255034
+                </a>
+              </p>
+            </div>
           </div>
 
           {/* Column 1: Areas of Care */}
