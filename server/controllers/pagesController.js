@@ -51,7 +51,27 @@ export const PAGE_SECTION_DEFAULTS = {
       body: 'Onecore Pharma brings together disciplined formulation science, reliable quality oversight, and a human approach to therapy.',
       image_url: '/assets/internet/healthcare-team-discussion.jpg',
       cta_text: 'Discover Onecore',
-      cta_url: '/about'
+      cta_url: '/about',
+      items: [
+        {
+          title: 'Purposeful Formulations',
+          desc: 'Developed to address real clinical needs across 9 specialized disciplines, offering healthcare professionals dependable choices.',
+          cta_text: 'Explore Formulations',
+          cta_url: '/areas-of-care'
+        },
+        {
+          title: 'Dependable Quality',
+          desc: 'Quality is considered across manufacturing, testing, review and release — never treated as a mere final checkpoint.',
+          cta_text: 'View Quality Standards',
+          cta_url: '/quality-manufacturing'
+        },
+        {
+          title: 'Patient & Doctor Focus',
+          desc: 'Staying close to everyday clinical practice and patients’ daily realities to ensure treatments remain accessible and effective.',
+          cta_text: 'Discover Onecore',
+          cta_url: '/about'
+        }
+      ]
     },
     {
       key: 'areas_of_care',
@@ -64,18 +84,27 @@ export const PAGE_SECTION_DEFAULTS = {
     },
     {
       key: 'our_purpose',
-      type: 'cards_grid',
-      title: 'Our Purpose, Vision & Mission',
+      type: 'stats_counter',
+      title: 'Our Purpose & Impact Metrics',
       eyebrow: 'CORE PURPOSE',
       heading: 'Improve care through medicines and healthcare solutions that matter.',
+      subheading: 'Connecting Clinical Science with Real Patient Needs',
+      body: 'Onecore Pharma brings together disciplined formulation research, stringent cGMP batch authorization, and compassionate healthcare solutions to serve doctors and patients across India.',
+      cta_text: 'Read Our Vision & Story',
+      cta_url: '/about',
+      image_url: '/assets/internet/healthcare-team-discussion.jpg',
       items: [
         {
-          title: 'Our Vision',
-          desc: 'To become one of India’s most trusted healthcare companies, shaping better health and better lives through quality, innovation and purpose.'
+          stat: '60+',
+          desc: 'Purposeful formulations across core specialties'
         },
         {
-          title: 'Our Mission',
-          desc: 'To provide the medical fraternity with trusted medicines and innovative healthcare solutions, while empowering our people and stakeholders through intellectual, professional and financial growth.'
+          stat: '9',
+          desc: 'Specialized therapeutic divisions'
+        },
+        {
+          stat: '100%',
+          desc: 'Batch verification and disciplined quality release'
         }
       ]
     },
@@ -1121,6 +1150,84 @@ export const getPageByKey = async (req, res, next) => {
       }
 
       if (insertedAny) {
+        sections = await query(sectionSql, [page.id]);
+      }
+    }
+
+    // One-time safe migration for Home legacy sections so frontend numbers/cards match Admin CMS
+    if ((cleanSlug === '' || cleanKeyParam === 'home') && Array.isArray(sections) && sections.length > 0) {
+      let migratedHome = false;
+      const homeDefaults = PAGE_SECTION_DEFAULTS['home'] || [];
+
+      const purposeRow = sections.find((s) => (s.section_key || '').toLowerCase() === 'our_purpose');
+      if (purposeRow) {
+        let parsedItems = [];
+        try {
+          parsedItems = purposeRow.items_json
+            ? (typeof purposeRow.items_json === 'string' ? JSON.parse(purposeRow.items_json) : purposeRow.items_json)
+            : [];
+        } catch {
+          parsedItems = [];
+        }
+
+        const isLegacyVisionMission =
+          Array.isArray(parsedItems) &&
+          parsedItems.length > 0 &&
+          !parsedItems.some((item) => item?.stat || item?.num) &&
+          parsedItems.every((item) => /vision|mission/i.test(item?.title || item?.heading || ''));
+
+        if (!Array.isArray(parsedItems) || parsedItems.length === 0 || isLegacyVisionMission) {
+          const defPurpose = homeDefaults.find((d) => d.key === 'our_purpose');
+          if (defPurpose) {
+            await query(
+              `UPDATE page_sections
+               SET section_type = ?,
+                   subheading = COALESCE(NULLIF(subheading, ''), ?),
+                   body = COALESCE(NULLIF(body, ''), ?),
+                   cta_text = COALESCE(NULLIF(cta_text, ''), ?),
+                   cta_url = COALESCE(NULLIF(cta_url, ''), ?),
+                   image_url = COALESCE(NULLIF(image_url, ''), ?),
+                   items_json = ?
+               WHERE id = ?`,
+              [
+                defPurpose.type,
+                defPurpose.subheading,
+                defPurpose.body,
+                defPurpose.cta_text,
+                defPurpose.cta_url,
+                defPurpose.image_url,
+                JSON.stringify(defPurpose.items),
+                purposeRow.id,
+              ]
+            );
+            migratedHome = true;
+          }
+        }
+      }
+
+      const aboutRow = sections.find((s) => (s.section_key || '').toLowerCase() === 'about_onecore');
+      if (aboutRow) {
+        let parsedAboutItems = [];
+        try {
+          parsedAboutItems = aboutRow.items_json
+            ? (typeof aboutRow.items_json === 'string' ? JSON.parse(aboutRow.items_json) : aboutRow.items_json)
+            : [];
+        } catch {
+          parsedAboutItems = [];
+        }
+        if (!Array.isArray(parsedAboutItems) || parsedAboutItems.length === 0) {
+          const defAbout = homeDefaults.find((d) => d.key === 'about_onecore');
+          if (defAbout?.items) {
+            await query('UPDATE page_sections SET items_json = ? WHERE id = ?', [
+              JSON.stringify(defAbout.items),
+              aboutRow.id,
+            ]);
+            migratedHome = true;
+          }
+        }
+      }
+
+      if (migratedHome) {
         sections = await query(sectionSql, [page.id]);
       }
     }

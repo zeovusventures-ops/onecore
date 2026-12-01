@@ -47,16 +47,25 @@ export default function Home() {
   const purposeSec = getSection('our_purpose', {
     eyebrow: '',
     title: 'Improve care through medicines and healthcare solutions that matter.',
+    subheading: 'Connecting Clinical Science with Real Patient Needs',
+    body: 'Onecore Pharma brings together disciplined formulation research, stringent cGMP batch authorization, and compassionate healthcare solutions to serve doctors and patients across India.',
+    cta_text: 'Read Our Vision & Story',
+    cta_url: '/about',
+    image_url: '/assets/internet/healthcare-team-discussion.jpg',
     items: [
       {
-        title: 'Our Vision',
-        desc: 'To become one of India’s most trusted healthcare companies, shaping better health and better lives through quality, innovation and purpose.'
+        stat: '60+',
+        desc: 'Purposeful formulations across core specialties',
       },
       {
-        title: 'Our Mission',
-        desc: 'To provide the medical fraternity with trusted medicines and innovative healthcare solutions, while empowering our people and stakeholders through intellectual, professional and financial growth.'
-      }
-    ]
+        stat: '9',
+        desc: 'Specialized therapeutic divisions',
+      },
+      {
+        stat: '100%',
+        desc: 'Batch verification and disciplined quality release',
+      },
+    ],
   });
 
   const qualitySec = getSection('quality_assurance', {
@@ -295,7 +304,7 @@ export default function Home() {
 
             {/* 3 Editorial Pillars */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 pt-4">
-              {(aboutSec.items && aboutSec.items.length >= 3 ? aboutSec.items : [
+              {(Array.isArray(aboutSec.items) && aboutSec.items.length > 0 ? aboutSec.items : [
                 {
                   title: 'Purposeful Formulations',
                   desc: 'Developed to address real clinical needs across 9 specialized disciplines, offering healthcare professionals dependable choices.',
@@ -472,7 +481,11 @@ export default function Home() {
             {/* Impact Numbers */}
             <ScrollReveal delay={0.1}>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-8 border-t border-stone-200">
-                {(purposeSec.items && purposeSec.items.length >= 3 ? purposeSec.items : [
+                {((Array.isArray(purposeSec.items) &&
+                purposeSec.items.length > 0 &&
+                !purposeSec.items.every((i) => !i?.stat && !i?.num && /vision|mission/i.test(i?.title || i?.heading || '')))
+                  ? purposeSec.items
+                  : [
                   {
                     stat: '60+',
                     desc: 'Purposeful formulations across core specialties',

@@ -27,14 +27,23 @@ export const pagesContent = {
       our_purpose: {
         eyebrow: '',
         title: 'Improve care through medicines and healthcare solutions that matter.',
+        subheading: 'Connecting Clinical Science with Real Patient Needs',
+        body: 'Onecore Pharma brings together disciplined formulation research, stringent cGMP batch authorization, and compassionate healthcare solutions to serve doctors and patients across India.',
+        cta_text: 'Read Our Vision & Story',
+        cta_url: '/about',
+        image_url: '/assets/internet/healthcare-team-discussion.jpg',
         items: [
           {
-            title: 'Our Vision',
-            desc: 'To become one of India’s most trusted healthcare companies, shaping better health and better lives through quality, innovation and purpose.'
+            stat: '60+',
+            desc: 'Purposeful formulations across core specialties'
           },
           {
-            title: 'Our Mission',
-            desc: 'To provide the medical fraternity with trusted medicines and innovative healthcare solutions, while empowering our people and stakeholders through intellectual, professional and financial growth.'
+            stat: '9',
+            desc: 'Specialized therapeutic divisions'
+          },
+          {
+            stat: '100%',
+            desc: 'Batch verification and disciplined quality release'
           }
         ]
       },
