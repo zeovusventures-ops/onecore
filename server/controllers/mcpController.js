@@ -1,4 +1,4 @@
-import { query } from '../config/db.js';
+import { searchPublicProducts, getVerifiedSameAsUrls } from '../services/catalogLookup.js';
 
 /**
  * Real Model Context Protocol (MCP) JSON-RPC 2.0 Controller for Onecore Pharma.
@@ -110,7 +110,8 @@ const RESOURCES_MANIFEST = [
 // Helper to execute tool calls
 async function executeTool(name, args = {}) {
   switch (name) {
-    case 'get_company_overview':
+    case 'get_company_overview': {
+      const sameAsUrls = await getVerifiedSameAsUrls();
       return {
         company_name: 'Onecore Pharma Pvt. Ltd.',
         short_name: 'Onecore Pharma',
@@ -125,8 +126,10 @@ async function executeTool(name, args = {}) {
         },
         operating_hours: 'Monday – Saturday, 10:00 AM – 7:00 PM IST',
         website: 'https://onecorepharma.in',
+        ...(sameAsUrls.length > 0 ? { same_as: sameAsUrls } : {}),
         quality_standards: ['cGMP Compliant', 'ISO 9001', 'WHO-GMP Compliant Manufacturing Facilities'],
       };
+    }
 
     case 'list_therapeutic_divisions':
       return {
@@ -147,43 +150,12 @@ async function executeTool(name, args = {}) {
       const q = (args.query || '').trim();
       if (!q) throw new Error("Parameter 'query' is required.");
 
-      try {
-        const rows = await query(
-          `SELECT id, name, slug, composition, description, category_name 
-           FROM products 
-           WHERE is_active = 1 AND (name LIKE ? OR composition LIKE ? OR description LIKE ?)
-           LIMIT 10`,
-          [`%${q}%`, `%${q}%`, `%${q}%`]
-        );
-        return {
-          query: q,
-          count: rows.length,
-          products: rows.map((p) => ({
-            name: p.name,
-            slug: p.slug,
-            therapeutic_area: p.category_name,
-            composition: p.composition,
-            description: p.description,
-            url: `https://onecorepharma.in/areas-of-care/${p.slug}`,
-          })),
-        };
-      } catch {
-        // Fallback search without active DB
-        return {
-          query: q,
-          count: 1,
-          products: [
-            {
-              name: 'OneFLEXO',
-              slug: 'oneflexo',
-              therapeutic_area: 'Orthopaedics (ORTHEON)',
-              composition: 'Undenatured Collagen Type II, Rosehip Extract, Boswellia Serrata',
-              description: 'Advanced joint mobility and cartilage protection formulation.',
-              url: 'https://onecorepharma.in/areas-of-care/ortheon/oneflexo',
-            },
-          ],
-        };
-      }
+      const products = await searchPublicProducts(q, 10);
+      return {
+        query: q,
+        count: products.length,
+        products,
+      };
     }
 
     case 'get_contact_and_safety_info':

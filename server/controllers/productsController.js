@@ -1,9 +1,9 @@
-﻿import { query } from '../config/db.js';
+import { query } from '../config/db.js';
 
 const DIVISION_ALIAS_MAP = {
-  'womens-health': ['womens-health', 'womens health', 'women-health', 'women health', 'femme', "women's health", 'womenâ€™s health', 'womenshealth', 'reproductive health'],
-  'women-health': ['womens-health', 'womens health', 'women-health', 'women health', 'femme', "women's health", 'womenâ€™s health', 'womenshealth'],
-  'femme': ['womens-health', 'womens health', 'women-health', 'women health', 'femme', "women's health", 'womenâ€™s health', 'womenshealth'],
+  'womens-health': ['womens-health', 'womens health', 'women-health', 'women health', 'femme', "women's health", 'women’s health', 'womenshealth', 'reproductive health'],
+  'women-health': ['womens-health', 'womens health', 'women-health', 'women health', 'femme', "women's health", 'women’s health', 'womenshealth'],
+  'femme': ['womens-health', 'womens health', 'women-health', 'women health', 'femme', "women's health", 'women’s health', 'womenshealth'],
   'paediatrics': ['paediatrics', 'paediatric', 'pediatrics', 'pediatric', 'pediaplus', 'pedia', 'child health'],
   'paediatric': ['paediatrics', 'paediatric', 'pediatrics', 'pediatric', 'pediaplus', 'pedia'],
   'pediatrics': ['paediatrics', 'paediatric', 'pediatrics', 'pediatric', 'pediaplus', 'pedia'],
@@ -366,7 +366,7 @@ export const createProduct = async (req, res, next) => {
       areaId = DIVISION_TO_AREA_ID[chosenDivisionSlug] || null;
     }
     if (!areaId && therapeuticArea) {
-      const normTa = therapeuticArea.toLowerCase().replace(/['â€™]/g, '').trim();
+      const normTa = therapeuticArea.toLowerCase().replace(/['’]/g, '').trim();
       areaId = DIVISION_TO_AREA_ID[normTa] || null;
     }
     if (!areaId) areaId = 1;

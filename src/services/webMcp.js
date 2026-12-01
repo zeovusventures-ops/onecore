@@ -114,14 +114,17 @@ export const WEBMCP_TOOLS = [
         return {
           query: query.trim(),
           match_count: results.length,
-          results: results.slice(0, 10).map((p) => ({
-            name: p.name || p.product_name,
-            slug: p.slug,
-            therapeutic_area: p.category_name || p.division_name || p.therapeutic_area,
-            composition: p.composition || p.key_ingredients,
-            description: p.description || p.short_description,
-            url: `https://onecorepharma.in/areas-of-care/${p.division_slug || 'catalog'}/${p.slug}`,
-          })),
+          results: results.slice(0, 10).map((p) => {
+            const divSlug = p.divisionSlug || p.therapeutic_area_slug || p.division_slug || 'general-medicine';
+            return {
+              name: p.name || p.brand_name || p.product_name,
+              slug: p.slug,
+              therapeutic_area: p.therapeuticArea || p.therapeutic_area_name || p.category_name || p.division_name || p.therapeutic_area,
+              composition: p.composition || p.composition_summary || p.key_ingredients,
+              description: p.description || p.short_description,
+              url: p.productUrl ? `https://onecorepharma.in${p.productUrl}` : `https://onecorepharma.in/areas-of-care/${divSlug}/${p.slug}`,
+            };
+          }),
         };
       } catch (err) {
         return {

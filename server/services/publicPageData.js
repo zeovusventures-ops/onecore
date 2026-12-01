@@ -404,7 +404,11 @@ ${sectionsMd}
 /**
  * Builds Schema.org JSON-LD structure for a specific route.
  */
-export function generateRouteJsonLd(routeConfig, pathname) {
+export function generateRouteJsonLd(routeConfig, pathname, sameAsUrls = []) {
+  const orgSchema = Array.isArray(sameAsUrls) && sameAsUrls.length > 0
+    ? { ...ORGANIZATION_SCHEMA, sameAs: sameAsUrls }
+    : ORGANIZATION_SCHEMA;
+
   const pageSchema = {
     '@context': 'https://schema.org',
     '@type': routeConfig.schemaType || 'WebPage',
@@ -418,12 +422,12 @@ export function generateRouteJsonLd(routeConfig, pathname) {
   };
 
   if (pathname === '/' || pathname === '') {
-    return [ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, pageSchema];
+    return [orgSchema, WEBSITE_SCHEMA, pageSchema];
   }
 
   if (pathname === '/about') {
     return [
-      ORGANIZATION_SCHEMA,
+      orgSchema,
       {
         ...pageSchema,
         '@type': 'AboutPage',
@@ -434,7 +438,7 @@ export function generateRouteJsonLd(routeConfig, pathname) {
 
   if (pathname === '/contact') {
     return [
-      ORGANIZATION_SCHEMA,
+      orgSchema,
       {
         ...pageSchema,
         '@type': 'ContactPage',
@@ -443,7 +447,7 @@ export function generateRouteJsonLd(routeConfig, pathname) {
     ];
   }
 
-  return [ORGANIZATION_SCHEMA, pageSchema];
+  return [orgSchema, pageSchema];
 }
 
 function escapeHtml(str) {

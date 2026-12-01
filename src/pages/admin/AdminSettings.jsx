@@ -42,6 +42,12 @@ export default function AdminSettings() {
     cookie_banner_desc: 'Onecore Pharma uses cookies to ensure website security, analyze site usage, and support our clinical and corporate communications in accordance with our Privacy Policy.',
     cookie_privacy_url: '/privacy',
     google_analytics_id: '',
+    social_linkedin: '',
+    social_instagram: '',
+    social_facebook: '',
+    social_twitter: '',
+    social_youtube: '',
+    social_other_urls: '',
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -401,6 +407,98 @@ export default function AdminSettings() {
                   Privacy Safe: Tracking will only initialize if the visitor explicitly accepts Analytics Cookies.
                 </p>
               </div>
+            </div>
+          </div>
+        </AdminCard>
+
+        {/* Section 5: Official Social Profiles & Entity Links (Schema.org sameAs) */}
+        <AdminCard
+          title="Official Social Profiles & Entity Links (Schema.org sameAs)"
+          subtitle="Verified external business profiles used in Organization JSON-LD structured data for AI agents and search engines"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1.5">
+                LinkedIn Company URL
+              </label>
+              <input
+                type="url"
+                value={formData.social_linkedin}
+                onChange={set('social_linkedin')}
+                placeholder="https://www.linkedin.com/company/..."
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1.5">
+                Instagram Profile URL
+              </label>
+              <input
+                type="url"
+                value={formData.social_instagram}
+                onChange={set('social_instagram')}
+                placeholder="https://www.instagram.com/..."
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1.5">
+                Facebook Page URL
+              </label>
+              <input
+                type="url"
+                value={formData.social_facebook}
+                onChange={set('social_facebook')}
+                placeholder="https://www.facebook.com/..."
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1.5">
+                X (Twitter) Profile URL
+              </label>
+              <input
+                type="url"
+                value={formData.social_twitter}
+                onChange={set('social_twitter')}
+                placeholder="https://x.com/..."
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1.5">
+                YouTube Channel URL
+              </label>
+              <input
+                type="url"
+                value={formData.social_youtube}
+                onChange={set('social_youtube')}
+                placeholder="https://www.youtube.com/@..."
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1.5">
+                Additional Verified Profile / Directory URLs
+              </label>
+              <input
+                type="text"
+                value={formData.social_other_urls}
+                onChange={set('social_other_urls')}
+                placeholder="Comma-separated HTTPS URLs (e.g. Crunchbase, Wikidata)"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <p className="text-[11px] text-slate-500 italic">
+                Leave blank until verified URLs are available. Valid HTTPS URLs saved here are automatically published in the Organization <code className="font-mono text-[10px] bg-slate-100 px-1 py-0.5 rounded">sameAs</code> JSON-LD property.
+              </p>
             </div>
           </div>
         </AdminCard>
