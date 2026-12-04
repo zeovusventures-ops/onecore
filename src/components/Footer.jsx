@@ -114,80 +114,98 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 1: Areas of Care */}
-          <div className="lg:col-span-2 space-y-3 lg:px-6 lg:border-r lg:border-white/25">
-            <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
-              Areas of Care
-            </h4>
-            <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
-              {areasOfCare.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Navigation Columns + Zeovus Group Attribution */}
+          <div className="lg:col-span-8 flex flex-col justify-between">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0">
+              {/* Column 1: Areas of Care */}
+              <div className="space-y-3 lg:px-6 lg:border-r lg:border-white/25">
+                <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
+                  Areas of Care
+                </h4>
+                <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
+                  {areasOfCare.map((item) => (
+                    <li key={item.name}>
+                      <Link
+                        to={item.path}
+                        className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-          {/* Column 2: Care & Support */}
-          <div className="lg:col-span-2 space-y-3 lg:px-6 lg:border-r lg:border-white/25">
-            <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
-              Care & Support
-            </h4>
-            <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
-              {careAndSupport.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+              {/* Column 2: Care & Support */}
+              <div className="space-y-3 lg:px-6 lg:border-r lg:border-white/25">
+                <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
+                  Care & Support
+                </h4>
+                <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
+                  {careAndSupport.map((item) => (
+                    <li key={item.name}>
+                      <Link
+                        to={item.path}
+                        className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-          {/* Column 3: Science & Quality */}
-          <div className="lg:col-span-2 space-y-3 lg:px-6 lg:border-r lg:border-white/25">
-            <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
-              Science & Quality
-            </h4>
-            <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
-              {qualityAndScience.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+              {/* Column 3: Science & Quality */}
+              <div className="space-y-3 lg:px-6 lg:border-r lg:border-white/25">
+                <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
+                  Science & Quality
+                </h4>
+                <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
+                  {qualityAndScience.map((item) => (
+                    <li key={item.name}>
+                      <Link
+                        to={item.path}
+                        className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-          {/* Column 4: Company */}
-          <div className="lg:col-span-2 space-y-3 lg:pl-6">
-            <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
-              Company
-            </h4>
-            <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
-              {company.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+              {/* Column 4: Company */}
+              <div className="space-y-3 lg:pl-6">
+                <h4 className="text-xs font-black uppercase tracking-[0.18em] text-white">
+                  Company
+                </h4>
+                <ul className="space-y-1.5 text-xs text-white/95 font-semibold">
+                  {company.map((item) => (
+                    <li key={item.name}>
+                      <Link
+                        to={item.path}
+                        className="hover:text-white hover:underline underline-offset-4 transition-colors block py-0.5"
+                      >
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Zeovus Group Attribution */}
+            <div className="lg:pl-6 pt-6 mt-6 border-t border-white/15 flex flex-wrap items-center justify-start lg:justify-end gap-3">
+              <img
+                src={assetUrl('/assets/zeovus-logo.svg')}
+                alt="Zeovus"
+                className="h-5 sm:h-6 w-auto object-contain brightness-0 invert"
+              />
+              <span className="h-4 w-px bg-white/35" aria-hidden="true" />
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-white/95">
+                A Zeovus Group Company
+              </span>
+            </div>
           </div>
 
         </div>
