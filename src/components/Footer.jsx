@@ -195,16 +195,24 @@ export default function Footer() {
             </div>
 
             {/* Zeovus Group Attribution */}
-            <div className="lg:pl-6 pt-6 mt-6 border-t border-white/15 flex flex-wrap items-center justify-start lg:justify-end gap-3">
-              <img
-                src={assetUrl('/assets/zeovus-logo.svg')}
-                alt="Zeovus"
-                className="h-5 sm:h-6 w-auto object-contain brightness-0 invert"
-              />
-              <span className="h-4 w-px bg-white/35" aria-hidden="true" />
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-white/95">
-                A Zeovus Group Company
-              </span>
+            <div className="lg:pl-6 pt-6 mt-6 border-t border-white/15 flex justify-start lg:justify-end">
+              <a
+                href="https://zeovus.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zeovus — A Zeovus Group Company"
+                className="group inline-flex flex-wrap items-center gap-3.5 hover:opacity-90 transition-opacity focus:outline-none focus-visible:underline"
+              >
+                <img
+                  src={assetUrl('/assets/zeovus-logo.svg')}
+                  alt="Zeovus"
+                  className="h-6 sm:h-7 w-auto object-contain brightness-0 invert"
+                />
+                <span className="h-5 w-px bg-white/35" aria-hidden="true" />
+                <span className="text-[13px] sm:text-sm font-bold uppercase tracking-[0.16em] text-white/95 group-hover:underline underline-offset-4">
+                  A Zeovus Group Company
+                </span>
+              </a>
             </div>
           </div>
 
