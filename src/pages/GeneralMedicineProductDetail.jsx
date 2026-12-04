@@ -187,6 +187,7 @@ import { useProduct } from '../hooks/useProduct';
 import { getAreaListingRoute } from '../utils/areaNavigation';
 import { formatProductName } from '../utils/formatProductName';
 import ProductEndLink from '../components/ProductEndLink';
+import { resolveProductSafetyAccordions } from '../utils/productSafety';
 
 export default function GeneralMedicineProductDetail() {
   const { productSlug } = useParams();
@@ -265,7 +266,7 @@ export default function GeneralMedicineProductDetail() {
       }))
     : parseMechanismSteps(product.mechanism);
   const directionSteps = parseDirectionSteps(product.direction);
-  const precautionsAccordions = parsePrecautionsAccordions(product.precautions);
+  const precautionsAccordions = resolveProductSafetyAccordions(product, parsePrecautionsAccordions);
   const hasPrecautions = precautionsAccordions && precautionsAccordions.length > 0;
 
   const scrollToSection = (id) => {
