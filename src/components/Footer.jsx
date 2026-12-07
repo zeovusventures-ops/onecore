@@ -194,24 +194,20 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Zeovus Group Attribution */}
+            {/* Zeovus Group Logo */}
             <div className="lg:pl-6 pt-6 mt-6 border-t border-white/15 flex justify-start lg:justify-end">
               <a
                 href="https://zeovus.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Zeovus — A Zeovus Group Company"
-                className="group inline-flex flex-wrap items-center gap-3.5 hover:opacity-90 transition-opacity focus:outline-none focus-visible:underline"
+                aria-label="Zeovus Group"
+                className="inline-block hover:opacity-90 transition-opacity focus:outline-none focus-visible:underline"
               >
                 <img
                   src={assetUrl('/assets/zeovus-logo.svg')}
                   alt="Zeovus"
-                  className="h-6 sm:h-7 w-auto object-contain brightness-0 invert"
+                  className="h-7 sm:h-[34px] w-auto object-contain brightness-0 invert"
                 />
-                <span className="h-5 w-px bg-white/35" aria-hidden="true" />
-                <span className="text-[13px] sm:text-sm font-bold uppercase tracking-[0.16em] text-white/95 group-hover:underline underline-offset-4">
-                  A Zeovus Group Company
-                </span>
               </a>
             </div>
           </div>
@@ -247,6 +243,13 @@ export default function Footer() {
 
           <p className="text-[11px] leading-relaxed text-white/85 font-semibold max-w-4xl pt-1">
             The healthcare information on this website is provided for educational and clinical awareness purposes only and is not intended to substitute for professional medical advice, diagnosis, or treatment. Consult a licensed healthcare provider for questions regarding any medical condition or prescription regimen.
+          </p>
+        </div>
+
+        {/* Bottom Centered Copyright & Group Attribution */}
+        <div className="mt-6 pt-4 border-t border-white/20 text-center">
+          <p className="text-xs font-semibold text-white/95 tracking-wide">
+            © 2026 Onecore Pharma all rights reserved. A Zeovus Group company
           </p>
         </div>
 
