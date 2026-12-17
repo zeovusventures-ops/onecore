@@ -588,20 +588,20 @@ export const PAGE_SECTION_DEFAULTS = {
       eyebrow: 'GET IN TOUCH',
       heading: 'Company Contact Coordinates',
       subheading: 'Direct channels and operational hours for healthcare professionals, patients, and partners.',
-      body: 'Corporate Headquarters, Industrial Area, Hyderabad, India',
+      body: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
       content: {
-        registered_office: 'Corporate Headquarters, Industrial Area, Hyderabad, India',
-        primary_phone: '+91 40 0000 0000',
-        support_email: 'contact@onecorepharma.com',
-        business_email: 'business@onecorepharma.com',
-        working_hours: 'Monday – Friday: 9:00 AM – 6:00 PM IST'
+        registered_office: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
+        primary_phone: '8169255034',
+        support_email: 'info@onecorepharma.in',
+        business_email: 'info@onecorepharma.in',
+        working_hours: '10 AM - 7 PM'
       },
       items: [
-        { channel: 'SUPPORT EMAIL', title: 'Support Email', value: 'contact@onecorepharma.com', cta_text: 'Write to info desk', cta_url: 'mailto:contact@onecorepharma.com' },
-        { channel: 'PRIMARY PHONE', title: 'Primary Phone', value: '+91 40 0000 0000', cta_text: 'Call our team', cta_url: 'tel:+914000000000' },
-        { channel: 'BUSINESS HOURS', title: 'Working Hours', value: 'Monday – Friday: 9:00 AM – 6:00 PM IST', cta_text: 'WORKING DAYS // MON – SAT', cta_url: '' },
-        { channel: 'BUSINESS EMAIL', title: 'Business Email', value: 'business@onecorepharma.com', cta_text: 'Email business desk', cta_url: 'mailto:business@onecorepharma.com' },
-        { channel: 'REGISTERED OFFICE', title: 'Registered Office', value: 'Corporate Headquarters, Industrial Area, Hyderabad, India', cta_text: 'Headquarters', cta_url: '#contact-details' }
+        { channel: 'SUPPORT EMAIL', title: 'Support Email', value: 'info@onecorepharma.in', cta_text: 'Write to info desk', cta_url: 'mailto:info@onecorepharma.in' },
+        { channel: 'PRIMARY PHONE', title: 'Primary Phone', value: '8169255034', cta_text: 'Call our team', cta_url: 'tel:8169255034' },
+        { channel: 'BUSINESS HOURS', title: 'Working Hours', value: '10 AM - 7 PM', cta_text: 'WORKING DAYS // MON – SAT', cta_url: '' },
+        { channel: 'BUSINESS EMAIL', title: 'Business Email', value: 'info@onecorepharma.in', cta_text: 'Email business desk', cta_url: 'mailto:info@onecorepharma.in' },
+        { channel: 'REGISTERED OFFICE', title: 'Registered Office', value: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra', cta_text: 'Vasai (East), Thane', cta_url: '#enquiry-form' }
       ]
     },
     {
@@ -922,11 +922,11 @@ export const insertDefaultSection = async (pageId, def, orderIndex) => {
     ]);
   } else if (secKey === 'contact_info_cards' || secType === 'contact_info_cards' || secKey === 'direct_channels') {
     itemsJson = JSON.stringify([
-      { channel: 'SUPPORT EMAIL', title: 'Support Email', value: def.content?.support_email || 'contact@onecorepharma.com', cta_text: 'Write to info desk', cta_url: `mailto:${def.content?.support_email || 'contact@onecorepharma.com'}` },
-      { channel: 'PRIMARY PHONE', title: 'Primary Phone', value: def.content?.primary_phone || '+91 40 0000 0000', cta_text: 'Call our team', cta_url: `tel:${(def.content?.primary_phone || '+914000000000').replace(/[^0-9+]/g, '')}` },
-      { channel: 'BUSINESS HOURS', title: 'Working Hours', value: def.content?.working_hours || 'Monday – Friday: 9:00 AM – 6:00 PM IST', cta_text: 'WORKING DAYS // MON – SAT', cta_url: '' },
-      { channel: 'BUSINESS EMAIL', title: 'Business Email', value: def.content?.business_email || 'business@onecorepharma.com', cta_text: 'Email business desk', cta_url: `mailto:${def.content?.business_email || 'business@onecorepharma.com'}` },
-      { channel: 'REGISTERED OFFICE', title: 'Registered Office', value: def.content?.registered_office || 'Corporate Headquarters, Industrial Area, Hyderabad, India', cta_text: 'Headquarters', cta_url: '#contact-details' }
+      { channel: 'SUPPORT EMAIL', title: 'Support Email', value: def.content?.support_email || 'info@onecorepharma.in', cta_text: 'Write to info desk', cta_url: `mailto:${def.content?.support_email || 'info@onecorepharma.in'}` },
+      { channel: 'PRIMARY PHONE', title: 'Primary Phone', value: def.content?.primary_phone || '8169255034', cta_text: 'Call our team', cta_url: `tel:${(def.content?.primary_phone || '8169255034').replace(/[^0-9+]/g, '')}` },
+      { channel: 'BUSINESS HOURS', title: 'Working Hours', value: def.content?.working_hours || '10 AM - 7 PM', cta_text: 'WORKING DAYS // MON – SAT', cta_url: '' },
+      { channel: 'BUSINESS EMAIL', title: 'Business Email', value: def.content?.business_email || 'info@onecorepharma.in', cta_text: 'Email business desk', cta_url: `mailto:${def.content?.business_email || 'info@onecorepharma.in'}` },
+      { channel: 'REGISTERED OFFICE', title: 'Registered Office', value: def.content?.registered_office || '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra', cta_text: 'Vasai (East), Thane', cta_url: '#enquiry-form' }
     ]);
   }
 
@@ -1232,6 +1232,77 @@ export const getPageByKey = async (req, res, next) => {
       }
     }
 
+    // One-time safe migration for Contact direct_channels so the Registered Office card exists in MySQL
+    if (cleanKeyParam === 'contact' || cleanSlug === 'contact') {
+      const DEFAULT_OFFICE =
+        '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra';
+      const isDummyOffice = (val) =>
+        !val || /industrial area,\s*hyderabad|bio-innovation park|corporate headquarters,\s*mumbai/i.test(String(val));
+
+      const channelsRow = (sections || []).find((s) => {
+        const k = (s.section_key || '').toLowerCase();
+        return k === 'direct_channels' || k === 'contact_info_cards';
+      });
+
+      if (channelsRow) {
+        let parsedItems = [];
+        try {
+          parsedItems = channelsRow.items_json
+            ? (typeof channelsRow.items_json === 'string' ? JSON.parse(channelsRow.items_json) : channelsRow.items_json)
+            : [];
+        } catch {
+          parsedItems = [];
+        }
+        if (!Array.isArray(parsedItems)) parsedItems = [];
+
+        const officeIdx = parsedItems.findIndex((item) =>
+          /OFFICE|REGISTERED|ADDRESS|HEADQUARTERS/i.test(item?.channel || item?.title || '')
+        );
+
+        let needsUpdate = false;
+        let resolvedAddress = DEFAULT_OFFICE;
+        try {
+          const [addrSetting] = await query("SELECT setting_value FROM site_settings WHERE setting_key = 'address' LIMIT 1");
+          if (addrSetting?.setting_value && !isDummyOffice(addrSetting.setting_value)) {
+            resolvedAddress = addrSetting.setting_value.trim();
+          }
+        } catch {}
+
+        if (officeIdx === -1) {
+          parsedItems.push({
+            channel: 'REGISTERED OFFICE',
+            title: 'Registered Office',
+            value: isDummyOffice(channelsRow.body) ? resolvedAddress : channelsRow.body,
+            desc: 'Registered office and official correspondence location.',
+            cta_text: 'Vasai (East), Thane',
+            cta_url: '#enquiry-form',
+          });
+          needsUpdate = true;
+        } else if (isDummyOffice(parsedItems[officeIdx]?.value)) {
+          parsedItems[officeIdx] = {
+            ...parsedItems[officeIdx],
+            value: resolvedAddress,
+            desc: 'Registered office and official correspondence location.',
+          };
+          needsUpdate = true;
+        }
+
+        const nextBody = isDummyOffice(channelsRow.body) ? resolvedAddress : channelsRow.body;
+        if (nextBody !== channelsRow.body) {
+          needsUpdate = true;
+        }
+
+        if (needsUpdate) {
+          await query('UPDATE page_sections SET body = ?, items_json = ? WHERE id = ?', [
+            nextBody,
+            JSON.stringify(parsedItems),
+            channelsRow.id,
+          ]);
+          sections = await query(sectionSql, [page.id]);
+        }
+      }
+    }
+
     // Deduplicate repeating sections (e.g., legacy aliases vs canonical keys, or duplicated section rows)
     if (sections && sections.length > 0) {
       const seenCanonical = new Map();
@@ -1454,6 +1525,33 @@ export const updatePageSection = async (req, res, next) => {
           } catch {}
         }
       }
+    }
+
+    // Keep global site_settings.address synced when Contact coordinates section is updated
+    try {
+      const [updatedSection] = await query('SELECT section_key, body, items_json FROM page_sections WHERE id = ? LIMIT 1', [id]);
+      if (updatedSection && ['direct_channels', 'contact_info_cards'].includes((updatedSection.section_key || '').toLowerCase())) {
+        let syncAddr = updatedSection.body;
+        if (!syncAddr && updatedSection.items_json) {
+          const items = typeof updatedSection.items_json === 'string'
+            ? JSON.parse(updatedSection.items_json)
+            : updatedSection.items_json;
+          const officeItem = Array.isArray(items)
+            ? items.find((i) => /OFFICE|REGISTERED|ADDRESS|HEADQUARTERS/i.test(i?.channel || i?.title || ''))
+            : null;
+          syncAddr = officeItem?.value || '';
+        }
+        if (syncAddr && typeof syncAddr === 'string' && syncAddr.trim()) {
+          await query(
+            `INSERT INTO site_settings (setting_key, setting_value)
+             VALUES ('address', ?)
+             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+            [syncAddr.trim()]
+          );
+        }
+      }
+    } catch (syncErr) {
+      console.warn('[pagesController] Could not sync contact address to site_settings:', syncErr.message);
     }
 
     return res.status(200).json({

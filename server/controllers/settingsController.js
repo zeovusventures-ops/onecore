@@ -31,6 +31,66 @@ export const getSettings = async (req, res, next) => {
   }
 };
 
+const isDummyAddress = (val) =>
+  !val || /industrial area,\s*hyderabad|bio-innovation park|corporate headquarters,\s*mumbai/i.test(String(val));
+
+/**
+ * Keeps the Contact page `direct_channels` (`REGISTERED OFFICE`) card synced
+ * whenever an admin saves the Registered Corporate Address in Site Settings.
+ */
+async function syncAddressToContactSection(newAddress) {
+  if (!newAddress || typeof newAddress !== 'string' || !newAddress.trim() || isDummyAddress(newAddress)) {
+    return;
+  }
+  const cleanAddress = newAddress.trim();
+  try {
+    const rows = await query(
+      `SELECT ps.id, ps.body, ps.items_json
+       FROM page_sections ps
+       JOIN pages p ON ps.page_id = p.id
+       WHERE (p.page_key = 'contact' OR p.slug = '/contact')
+         AND ps.section_key IN ('direct_channels', 'contact_info_cards')
+       ORDER BY ps.id ASC`
+    );
+    for (const row of rows || []) {
+      let items = [];
+      try {
+        items = row.items_json ? (typeof row.items_json === 'string' ? JSON.parse(row.items_json) : row.items_json) : [];
+      } catch {
+        items = [];
+      }
+      if (!Array.isArray(items)) items = [];
+
+      const officeIdx = items.findIndex((i) =>
+        /OFFICE|REGISTERED|ADDRESS|HEADQUARTERS/i.test(i?.channel || i?.title || '')
+      );
+      if (officeIdx === -1) {
+        items.push({
+          channel: 'REGISTERED OFFICE',
+          title: 'Registered Office',
+          value: cleanAddress,
+          desc: 'Registered office and official correspondence location.',
+          cta_text: 'Vasai (East), Thane',
+          cta_url: '#enquiry-form',
+        });
+      } else {
+        items[officeIdx] = {
+          ...items[officeIdx],
+          value: cleanAddress,
+        };
+      }
+
+      await query('UPDATE page_sections SET body = ?, items_json = ? WHERE id = ?', [
+        cleanAddress,
+        JSON.stringify(items),
+        row.id,
+      ]);
+    }
+  } catch (err) {
+    console.warn('[settingsController] Could not sync address to contact page_sections:', err.message);
+  }
+}
+
 export const updateSettings = async (req, res, next) => {
   try {
     const settings = req.body;
@@ -47,6 +107,10 @@ export const updateSettings = async (req, res, next) => {
          ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
         [key, stringValue]
       );
+    }
+
+    if (settings.address) {
+      await syncAddressToContactSection(settings.address);
     }
 
     return res.status(200).json({
@@ -113,6 +177,10 @@ export const updateContactSettings = async (req, res, next) => {
          ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
         [key, String(val || '')]
       );
+    }
+
+    if (mainAddress) {
+      await syncAddressToContactSection(mainAddress);
     }
 
     return res.status(200).json({

@@ -46,12 +46,17 @@ export default function Contact() {
     image_url: '/assets/internet/contact-direct-helpline.jpg',
   }));
 
+  const DEFAULT_OFFICE_ADDRESS =
+    '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra';
+  const isDummyAddress = (val) =>
+    !val || /industrial area,\s*hyderabad|bio-innovation park|corporate headquarters,\s*mumbai/i.test(String(val));
+
   const channelsSec = getSection('contact_info_cards', getSection('direct_channels', {
     eyebrow: 'GET IN TOUCH',
     title: 'Company Contact Coordinates',
     heading: 'Company Contact Coordinates',
     subheading: 'Direct channels and operational hours for healthcare professionals, patients, and partners.',
-    body: 'Onecore Pharma Headquarters, Industrial Area, Hyderabad, India',
+    body: DEFAULT_OFFICE_ADDRESS,
     items: [],
   }));
 
@@ -61,15 +66,34 @@ export default function Contact() {
     catch { return {}; }
   })() : {}) || {};
 
+  const existingOfficeCard = Array.isArray(channelsSec.items)
+    ? channelsSec.items.find((item) => /OFFICE|REGISTERED|ADDRESS|HEADQUARTERS/i.test(item.channel || item.title || ''))
+    : null;
+
   const displayEmail = coords.support_email || contact?.general_email || contact?.email || 'info@onecorepharma.in';
   const displayBusinessEmail = coords.business_email || contact?.business_email || 'info@onecorepharma.in';
   const displayPhone = coords.primary_phone || contact?.phone || '8169255034';
   const displayHours = coords.working_hours || contact?.office_hours || contact?.business_hours || '10 AM to 7 PM';
-  const displayOffice = coords.registered_office || channelsSec.body || 'Onecore Pharma Headquarters, Industrial Area, Hyderabad, India';
+  const displayOffice = [
+    coords.registered_office,
+    existingOfficeCard?.value,
+    contact?.address,
+    channelsSec.body,
+  ].find((candidate) => !isDummyAddress(candidate)) || DEFAULT_OFFICE_ADDRESS;
 
-  // Resolved dynamic cards list: use database items if present, otherwise build from coordinates
-  const channelCards = (channelsSec.items && channelsSec.items.length > 0)
-    ? channelsSec.items
+  // Resolved dynamic cards list: use database items and ensure a Registered Office card is present
+  const baseChannelCards = (channelsSec.items && channelsSec.items.length > 0)
+    ? channelsSec.items.map((item) => {
+        const isOffice = /OFFICE|REGISTERED|ADDRESS|HEADQUARTERS/i.test(item.channel || item.title || '');
+        if (isOffice && isDummyAddress(item.value)) {
+          return {
+            ...item,
+            value: displayOffice,
+            desc: 'Registered office and official correspondence location.',
+          };
+        }
+        return item;
+      })
     : [
         {
           channel: 'SUPPORT EMAIL',
@@ -99,12 +123,23 @@ export default function Contact() {
           cta_text: 'Email business desk',
           cta_url: `mailto:${displayBusinessEmail}`,
         },
+      ];
+
+  const hasOfficeCard = baseChannelCards.some((item) =>
+    /OFFICE|REGISTERED|ADDRESS|HEADQUARTERS/i.test(item.channel || item.title || '')
+  );
+
+  const channelCards = hasOfficeCard
+    ? baseChannelCards
+    : [
+        ...baseChannelCards,
         {
           channel: 'REGISTERED OFFICE',
+          title: 'Registered Office',
           value: displayOffice,
-          desc: 'Registered corporate office and official correspondence location.',
-          cta_text: 'Corporate Office',
-          cta_url: '#contact-details',
+          desc: 'Registered office and official correspondence location.',
+          cta_text: 'Vasai (East), Thane',
+          cta_url: '#enquiry-form',
         },
       ];
 
@@ -435,7 +470,13 @@ export default function Contact() {
                             {channelVal}
                           </a>
                         ) : (
-                          <span className="text-xl sm:text-2xl font-serif font-medium text-[#121212] block tracking-tight leading-snug">
+                          <span
+                            className={`${
+                              channelName.includes('OFFICE') || channelName.includes('ADDRESS') || channelName.includes('HEADQUARTERS')
+                                ? 'text-base sm:text-lg leading-relaxed'
+                                : 'text-xl sm:text-2xl leading-snug'
+                            } font-serif font-medium text-[#121212] block tracking-tight`}
+                          >
                             {channelVal}
                           </span>
                         )}

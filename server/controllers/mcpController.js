@@ -118,10 +118,10 @@ async function executeTool(name, args = {}) {
         tagline: 'Healthcare centered on people.',
         mission: 'Developing purposeful formulations, dependable quality, and healthcare solutions centered on patients and healthcare professionals.',
         headquarters: {
-          building: 'Bio-Innovation Park, Level 7',
-          city: 'Mumbai',
+          building: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East)',
+          city: 'Thane',
           state: 'Maharashtra',
-          postal_code: '400051',
+          postal_code: '401208',
           country: 'India',
         },
         operating_hours: 'Monday – Saturday, 10:00 AM – 7:00 PM IST',
@@ -165,7 +165,7 @@ async function executeTool(name, args = {}) {
         adverse_events_email: 'info@onecorepharma.in',
         primary_phone: '+91 8169255034',
         operating_hours: '10:00 AM – 7:00 PM IST (Monday – Saturday)',
-        registered_office: 'Onecore Pharma Corporate Headquarters, Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India',
+        registered_office: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra, India',
         safety_reporting: 'To report an adverse reaction or for clinical safety inquiries regarding Onecore formulations, consult your physician or email info@onecorepharma.in with patient initials, formulation details, and clinical reaction description.',
       };
 
@@ -185,7 +185,7 @@ function readResource(uri) {
           legal_name: 'Onecore Pharma Pvt. Ltd.',
           tagline: 'Healthcare centered on people.',
           website: 'https://onecorepharma.in',
-          headquarters: 'Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India',
+          headquarters: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra, India',
           contact_email: 'info@onecorepharma.in',
           contact_phone: '+91 8169255034',
           operating_hours: 'Mon – Sat, 10:00 AM – 7:00 PM IST',

@@ -22,7 +22,7 @@ export const siteSettings = {
     safety_email: 'info@onecorepharma.in',
     phone: '8169255034',
     phone_display: '+91 8169255034',
-    address: 'Onecore Pharma Corporate Headquarters, Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India',
+    address: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
     office_hours: '10 AM to 7 PM',
     office_days: 'Monday – Saturday',
   },

@@ -33,7 +33,7 @@ export default function AdminSettings() {
     careers_email: 'info@onecorepharma.in',
     safety_email: 'info@onecorepharma.in',
     phone: '8169255034',
-    address: 'Onecore Pharma Corporate Headquarters, Mumbai, Maharashtra 400051, India',
+    address: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
     office_hours: '10 AM - 7 PM',
     default_seo_title: 'Onecore Pharma — Purposeful Formulations, Dependable Quality',
     default_seo_desc: 'Onecore Pharma is a modern pharmaceutical company developing purposeful formulations and healthcare solutions centered on patients and healthcare professionals.',
@@ -73,6 +73,10 @@ export default function AdminSettings() {
             setFormData((prev) => ({
               ...prev,
               ...map,
+              address:
+                map.address && !/bio-innovation park|corporate headquarters,\s*mumbai|industrial area,\s*hyderabad/i.test(map.address)
+                  ? map.address
+                  : prev.address,
               general_email: map.general_email || map.contact_email || apiContact.email || prev.general_email,
               phone: map.phone || map.contact_phone || apiContact.phone || prev.phone,
               office_hours: map.office_hours || map.contact_hours || apiContact.business_hours || prev.office_hours,

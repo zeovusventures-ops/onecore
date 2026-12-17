@@ -415,12 +415,23 @@ function SectionEditorPanel({ section, onSave, onCancel, onOpenMedia }) {
     section.section_key === 'contact_info_cards' ||
     section.section_key === 'direct_channels';
 
+  const DEFAULT_OFFICE_ADDRESS =
+    '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra';
+  const existingOfficeItem = initialItems.find((i) =>
+    /OFFICE|REGISTERED|ADDRESS|HEADQUARTERS/i.test(i.channel || i.title || '')
+  );
+  const rawSavedOffice = initialContent.registered_office || existingOfficeItem?.value || section.body || '';
+  const initialRegisteredOffice =
+    rawSavedOffice && !/industrial area,\s*hyderabad|bio-innovation park/i.test(rawSavedOffice)
+      ? rawSavedOffice
+      : DEFAULT_OFFICE_ADDRESS;
+
   const [contactCoords, setContactCoords] = useState({
-    registered_office: initialContent.registered_office || section.body || 'Onecore Pharma Headquarters, Industrial Area, Hyderabad, India',
-    primary_phone: initialContent.primary_phone || initialItems.find((i) => (i.channel || '').includes('PHONE'))?.value || '+91 40 0000 0000',
-    support_email: initialContent.support_email || initialItems.find((i) => (i.channel || '').includes('SUPPORT') || (i.channel || '') === 'EMAIL')?.value || 'contact@onecorepharma.com',
-    business_email: initialContent.business_email || initialItems.find((i) => (i.channel || '').includes('BUSINESS'))?.value || 'business@onecorepharma.com',
-    working_hours: initialContent.working_hours || initialItems.find((i) => (i.channel || '').includes('HOURS'))?.value || 'Monday – Friday: 9:00 AM – 6:00 PM IST',
+    registered_office: initialRegisteredOffice,
+    primary_phone: initialContent.primary_phone || initialItems.find((i) => (i.channel || '').includes('PHONE'))?.value || '8169255034',
+    support_email: initialContent.support_email || initialItems.find((i) => (i.channel || '').includes('SUPPORT') || (i.channel || '') === 'EMAIL')?.value || 'info@onecorepharma.in',
+    business_email: initialContent.business_email || initialItems.find((i) => (i.channel || '').includes('BUSINESS'))?.value || 'info@onecorepharma.in',
+    working_hours: initialContent.working_hours || initialItems.find((i) => (i.channel || '').includes('HOURS'))?.value || '10 AM - 7 PM',
   });
 
   const [contentProps, setContentProps] = useState(initialContent || {});
@@ -495,6 +506,7 @@ function SectionEditorPanel({ section, onSave, onCancel, onOpenMedia }) {
     setContactCoords(updated);
     handlePropChange(field, val);
 
+    let hasOfficeCard = false;
     // Synchronize parsedItems so item cards always reflect the new contact values
     const newItems = parsedItems.map((item) => {
       const ch = (item.channel || '').toUpperCase();
@@ -505,7 +517,7 @@ function SectionEditorPanel({ section, onSave, onCancel, onOpenMedia }) {
           cta_url: `mailto:${updated.support_email}`,
         };
       }
-      if (ch.includes('BUSINESS')) {
+      if (ch.includes('BUSINESS') && ch.includes('EMAIL')) {
         return {
           ...item,
           value: updated.business_email,
@@ -525,17 +537,30 @@ function SectionEditorPanel({ section, onSave, onCancel, onOpenMedia }) {
           value: updated.working_hours,
         };
       }
-      if (ch.includes('OFFICE') || ch.includes('REGISTERED')) {
+      if (ch.includes('OFFICE') || ch.includes('REGISTERED') || ch.includes('ADDRESS')) {
+        hasOfficeCard = true;
         return {
           ...item,
           value: updated.registered_office,
-          desc: updated.registered_office,
+          desc: 'Registered office and official correspondence location.',
         };
       }
       return item;
     });
 
+    if (!hasOfficeCard && updated.registered_office) {
+      newItems.push({
+        channel: 'REGISTERED OFFICE',
+        title: 'Registered Office',
+        value: updated.registered_office,
+        desc: 'Registered office and official correspondence location.',
+        cta_text: 'Vasai (East), Thane',
+        cta_url: '#enquiry-form',
+      });
+    }
+
     setParsedItems(newItems);
+    setForm((prev) => ({ ...prev, items_json: JSON.stringify(newItems) }));
   };
 
   const handleItemsChange = (newItems) => {
@@ -633,7 +658,7 @@ function SectionEditorPanel({ section, onSave, onCancel, onOpenMedia }) {
                 rows={2}
                 value={contactCoords.registered_office}
                 onChange={(e) => handleCoordsChange('registered_office', e.target.value)}
-                placeholder="e.g. Onecore Pharma Headquarters, Industrial Area, Hyderabad, India"
+                placeholder="e.g. 111/A, Part A, Kushal Mangal Industrial Estate, Vasai (East), Thane - 401208, Maharashtra"
                 className="w-full bg-white border border-amber-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
               />
             </div>
@@ -1566,13 +1591,13 @@ export default function AdminPageEditor() {
         heading: p.heading || 'Company Contact Coordinates',
         eyebrow: p.eyebrow || 'GET IN TOUCH',
         subheading: p.subheading || 'Direct channels and operational hours for healthcare professionals and partners.',
-        body: p.body || 'Onecore Pharma Headquarters, Industrial Area, Hyderabad, India',
+        body: p.body || '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
         content_json: JSON.stringify({
-          registered_office: 'Corporate Headquarters, Industrial Area, Hyderabad, India',
-          primary_phone: '+91 40 0000 0000',
-          support_email: 'contact@onecorepharma.com',
-          business_email: 'business@onecorepharma.com',
-          working_hours: 'Monday – Friday: 9:00 AM – 6:00 PM IST',
+          registered_office: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
+          primary_phone: '8169255034',
+          support_email: 'info@onecorepharma.in',
+          business_email: 'info@onecorepharma.in',
+          working_hours: '10 AM - 7 PM',
         }),
       }));
     } else if (val === 'contact_form_settings') {

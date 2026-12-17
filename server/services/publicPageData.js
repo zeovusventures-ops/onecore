@@ -24,10 +24,10 @@ export const ORGANIZATION_SCHEMA = {
   description: 'Modern pharmaceutical company developing purposeful formulations and healthcare solutions centered on patients and healthcare professionals.',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Bio-Innovation Park, Level 7',
-    addressLocality: 'Mumbai',
+    streetAddress: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East)',
+    addressLocality: 'Thane',
     addressRegion: 'Maharashtra',
-    postalCode: '400051',
+    postalCode: '401208',
     addressCountry: 'IN',
   },
   contactPoint: [
@@ -119,7 +119,7 @@ export const PUBLIC_ROUTES_CONFIG = {
       },
       {
         heading: 'Corporate Headquarters',
-        body: 'Located at Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India. General inquiries: info@onecorepharma.in.',
+        body: 'Located at 111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra, India. General inquiries: info@onecorepharma.in.',
       },
     ],
   },
@@ -207,15 +207,15 @@ export const PUBLIC_ROUTES_CONFIG = {
   },
   '/contact': {
     title: 'Contact Onecore Pharma — Corporate Office & Medical Enquiries',
-    description: 'Get in touch with Onecore Pharma. Reach our corporate office in Mumbai, submit partner inquiries, or report adverse medical events.',
+    description: 'Get in touch with Onecore Pharma. Reach our corporate office in Vasai (East), Thane, submit partner inquiries, or report adverse medical events.',
     canonical: `${BASE_URL}/contact`,
     schemaType: 'ContactPage',
     h1: 'Contact Onecore Pharma',
     lead: 'Direct communication channels for healthcare professionals, distribution partners, patients, and caregivers.',
     sections: [
       {
-        heading: 'Corporate Headquarters',
-        body: 'Onecore Pharma Corporate Headquarters, Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India.',
+        heading: 'Registered Office',
+        body: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra, India.',
       },
       {
         heading: 'Contact Coordinates',
@@ -359,7 +359,7 @@ export function generateSemanticHtml(routeConfig) {
         <a href="/disclaimer" class="hover:underline">Terms of Use</a>
         <a href="/sitemap" class="hover:underline">Sitemap</a>
       </div>
-      <p>Onecore Pharma Pvt. Ltd. | Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India | Email: <a href="mailto:info@onecorepharma.in" class="text-[#D52B1E] underline">info@onecorepharma.in</a> | Phone: <a href="tel:8169255034" class="text-[#D52B1E] underline">+91 8169255034</a></p>
+      <p>Onecore Pharma Pvt. Ltd. | 111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra, India | Email: <a href="mailto:info@onecorepharma.in" class="text-[#D52B1E] underline">info@onecorepharma.in</a> | Phone: <a href="tel:8169255034" class="text-[#D52B1E] underline">+91 8169255034</a></p>
       <p class="text-xs text-gray-500">© 2026 Onecore Pharma Pvt. Ltd. The medical information on this website is provided for educational and clinical awareness only.</p>
     </footer>
   </div>`;
@@ -385,7 +385,7 @@ ${sectionsMd}
 ---
 
 ## Direct Coordinates & Inquiries
-- **Corporate Office:** Bio-Innovation Park, Level 7, Mumbai, Maharashtra 400051, India
+- **Registered Office:** 111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra, India
 - **General & Product Desk:** [info@onecorepharma.in](mailto:info@onecorepharma.in)
 - **Primary Telephone:** [+91 8169255034](tel:8169255034)
 - **Operating Hours:** Monday – Saturday, 10:00 AM – 7:00 PM IST

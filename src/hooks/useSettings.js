@@ -32,6 +32,11 @@ export function useSettings() {
           }
 
           const apiContact = result.data.contactSettings || {};
+          const resolvedAddress =
+            map.address &&
+            !/industrial area,\s*hyderabad|bio-innovation park|corporate headquarters,\s*mumbai/i.test(map.address)
+              ? map.address
+              : staticSettings.contact.address;
 
           setContact({
             ...staticSettings.contact,
@@ -42,7 +47,7 @@ export function useSettings() {
             safety_email: map.safety_email || map.contact_email || apiContact.email || staticSettings.contact.safety_email,
             phone: map.phone || map.contact_phone || apiContact.phone || staticSettings.contact.phone,
             office_hours: map.office_hours || map.contact_hours || apiContact.business_hours || staticSettings.contact.office_hours,
-            address: map.address || staticSettings.contact.address,
+            address: resolvedAddress,
           });
 
           setSiteSettings({

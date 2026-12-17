@@ -167,12 +167,13 @@ async function runVerification() {
       const hasOrg =
         res.body.includes('"@type": "Organization"') &&
         res.body.includes('"name": "Onecore Pharma Pvt. Ltd."') &&
-        res.body.includes('"streetAddress": "Bio-Innovation Park, Level 7"') &&
+        res.body.includes('Vasai (East)') &&
+        res.body.includes('"postalCode": "401208"') &&
         res.body.includes('"telephone": "+91-8169255034"');
       results[9] = {
         name: 'Organization Schema',
         status: hasOrg ? 'PASS' : 'FAIL',
-        evidence: `Organization schema with verified name, Mumbai headquarters, and phone: ${hasOrg}`,
+        evidence: `Organization schema with verified name, Thane/Vasai headquarters, and phone: ${hasOrg}`,
       };
     }
 
