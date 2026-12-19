@@ -115,6 +115,7 @@ export default function OfficeLocationMap({
     const layer = L.tileLayer(OSM_STANDARD_TILES, {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
       maxZoom: 19,
+      referrerPolicy: 'strict-origin-when-cross-origin',
       className: 'onecore-osm-monochrome-tile',
     });
 

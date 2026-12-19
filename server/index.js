@@ -107,6 +107,7 @@ app.get('/api/health/db', async (req, res) => {
 // Security & Middlewares
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
