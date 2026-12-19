@@ -4,8 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { MapPin, ExternalLink, Maximize2 } from 'lucide-react';
 import { buildGoogleMapsUrl, parseValidCoordinates } from '../utils/mapLinks';
 
-const CARTO_POSITRON_TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-const OSM_FALLBACK_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OSM_STANDARD_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -69,6 +68,7 @@ export default function OfficeLocationMap({
   onPinMove,
   onExpand,
   isApproximate = false,
+  showFallbackLink = true,
   className = '',
 }) {
   const containerRef = useRef(null);
@@ -77,7 +77,6 @@ export default function OfficeLocationMap({
   const circleRef = useRef(null);
   const tileLayerRef = useRef(null);
   const tileErrorCountRef = useRef(0);
-  const usingFallbackTilesRef = useRef(false);
   const onPinMoveRef = useRef(onPinMove);
   const gridPatternId = useId().replace(/:/g, '');
 
@@ -96,7 +95,6 @@ export default function OfficeLocationMap({
 
     setTilesFailed(false);
     tileErrorCountRef.current = 0;
-    usingFallbackTilesRef.current = false;
 
     const map = L.map(containerRef.current, {
       center: [coords.latitude, coords.longitude],
@@ -114,38 +112,21 @@ export default function OfficeLocationMap({
 
     map.attributionControl.setPrefix('');
 
-    const attachTileLayer = (isFallback) => {
-      const url = isFallback ? OSM_FALLBACK_TILES : CARTO_POSITRON_TILES;
-      const attribution = isFallback
-        ? '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OSM</a>'
-        : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OSM</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
+    const layer = L.tileLayer(OSM_STANDARD_TILES, {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+      maxZoom: 19,
+      className: 'onecore-osm-monochrome-tile',
+    });
 
-      const layer = L.tileLayer(url, {
-        attribution,
-        maxZoom: 19,
-        subdomains: isFallback ? 'abc' : 'abcd',
-        className: isFallback ? 'onecore-osm-monochrome-tile' : 'onecore-carto-light-tile',
-      });
+    layer.on('tileerror', () => {
+      tileErrorCountRef.current += 1;
+      if (tileErrorCountRef.current >= 4) {
+        setTilesFailed(true);
+      }
+    });
 
-      layer.on('tileerror', () => {
-        tileErrorCountRef.current += 1;
-        if (!usingFallbackTilesRef.current && tileErrorCountRef.current >= 2) {
-          usingFallbackTilesRef.current = true;
-          tileErrorCountRef.current = 0;
-          try {
-            map.removeLayer(layer);
-          } catch {}
-          tileLayerRef.current = attachTileLayer(true);
-        } else if (usingFallbackTilesRef.current && tileErrorCountRef.current >= 3) {
-          setTilesFailed(true);
-        }
-      });
-
-      layer.addTo(map);
-      return layer;
-    };
-
-    tileLayerRef.current = attachTileLayer(false);
+    layer.addTo(map);
+    tileLayerRef.current = layer;
 
     const marker = L.marker([coords.latitude, coords.longitude], {
       icon: createCrimsonMarkerIcon(),
@@ -332,15 +313,17 @@ export default function OfficeLocationMap({
                 : 'Map pin is pending update for this address.'}
             </p>
           )}
-          <a
-            href={externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#D52B1E]/35 text-[11px] font-semibold text-[#B52015] hover:bg-[#D52B1E] hover:text-white transition-colors shadow-xs"
-          >
-            <span>Open</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
+          {showFallbackLink && (
+            <a
+              href={externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#D52B1E]/35 text-[11px] font-semibold text-[#B52015] hover:bg-[#D52B1E] hover:text-white transition-colors shadow-xs"
+            >
+              <span>Open</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
         </div>
       </div>
     );
@@ -356,25 +339,10 @@ export default function OfficeLocationMap({
       <div ref={containerRef} className="w-full h-full z-0" />
 
       {/* Subtle crimson inner frame accent for crisp red-and-white contrast */}
-      <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[#D52B1E]/20 z-[400]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[#D52B1E]/15 z-[400]" aria-hidden="true" />
 
-      {/* Compact mobile overlay: taps expand full map modal instead of trapping page scroll */}
-      {compact && onExpand && (
-        <button
-          type="button"
-          onClick={onExpand}
-          aria-label="Open full interactive map"
-          className="absolute inset-0 z-[450] bg-transparent hover:bg-[#D52B1E]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D52B1E] transition-colors cursor-pointer"
-        >
-          <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 border border-[#D52B1E]/25 text-[10px] font-ui font-bold uppercase tracking-wider text-[#B52015] shadow-xs">
-            <Maximize2 className="w-2.5 h-2.5" />
-            <span>Map</span>
-          </span>
-        </button>
-      )}
-
-      {/* Expand control button on interactive desktop map */}
-      {!compact && onExpand && (
+      {/* Optional expand button (used only when a caller passes onExpand) */}
+      {onExpand && (
         <button
           type="button"
           onClick={onExpand}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, Clock, ArrowRight, ArrowDown, CheckCircle2, ArrowUpRight, MapPin, ExternalLink, Copy, Check, X, Navigation } from 'lucide-react';
+import { Mail, Phone, Clock, ArrowRight, ArrowDown, CheckCircle2, ArrowUpRight, MapPin, Copy, Check, Navigation } from 'lucide-react';
 import ScrollReveal from '../components/ScrollReveal';
 import HeroResponsiveImage from '../components/HeroResponsiveImage';
 import PageSkeleton from '../components/PageSkeleton';
@@ -8,7 +8,7 @@ import OfficeLocationMap from '../components/OfficeLocationMap';
 import { useCmsPage } from '../hooks/useCmsPage';
 import { useSettings } from '../hooks/useSettings';
 import { assetUrl } from '../utils/assetUrl';
-import { resolveOfficeMapState, buildGoogleMapsUrl, buildOpenStreetMapUrl } from '../utils/mapLinks';
+import { resolveOfficeMapState, buildGoogleMapsUrl } from '../utils/mapLinks';
 
 export default function Contact() {
   const { getSection, loading: cmsLoading, isError: cmsError } = useCmsPage('contact');
@@ -251,17 +251,7 @@ export default function Contact() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
-  const [mapModalOpen, setMapModalOpen] = useState(false);
   const [addressCopied, setAddressCopied] = useState(false);
-
-  useEffect(() => {
-    if (!mapModalOpen) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMapModalOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mapModalOpen]);
 
   const handleCopyAddress = async (text) => {
     if (!text) return;
@@ -480,128 +470,87 @@ export default function Contact() {
                     longitude: mapState.longitude,
                     precision: mapState.precision,
                   });
-                  const osmUrl = mapState.hasCoords
-                    ? buildOpenStreetMapUrl({
-                        latitude: mapState.latitude,
-                        longitude: mapState.longitude,
-                        zoom: mapState.zoom,
-                      })
-                    : null;
 
                   return (
-                    <ScrollReveal
-                      key={channelName + idx}
-                      delay={0.06 * (idx + 1)}
-                      className="md:col-span-2 lg:col-span-2 h-full"
-                    >
-                      <article className="bg-white border border-[#D52B1E]/25 hover:border-[#D52B1E]/60 rounded-3xl h-full overflow-hidden flex flex-row items-stretch group transition-all duration-300 shadow-xs hover:shadow-md">
-                        {/* LEFT PANEL: Red & White Map (side-by-side on BOTH mobile and desktop) */}
-                        <div className="relative w-[39%] min-w-[122px] max-w-[164px] sm:max-w-none sm:w-[44%] lg:w-[46%] shrink-0 self-stretch border-r border-[#D52B1E]/20 bg-[#FFF8F8]">
-                          {/* Mobile non-scroll-trapping preview (tap opens interactive modal) */}
-                          <div className="sm:hidden w-full h-full min-h-[196px]">
-                            <OfficeLocationMap
-                              latitude={mapState.latitude}
-                              longitude={mapState.longitude}
-                              address={officeAddress}
-                              precision={mapState.precision}
-                              label={mapState.label}
-                              zoom={mapState.zoom}
-                              compact={true}
-                              showZoomControls={false}
-                              isApproximate={mapState.isApproximate}
-                              onExpand={() => setMapModalOpen(true)}
-                              className="w-full h-full min-h-[196px]"
-                            />
-                          </div>
+                    <React.Fragment key={channelName + idx}>
+                      {/* SEPARATE MAP CARD — Stacked on top on mobile, left of address card on desktop with equal grid gap */}
+                      <ScrollReveal delay={0.06 * (idx + 1)} className="h-full">
+                        <div className="relative bg-white border border-[#D52B1E]/25 hover:border-[#D52B1E] rounded-3xl h-full min-h-[240px] sm:min-h-[260px] overflow-hidden group transition-all duration-300 shadow-xs hover:shadow-md">
+                          <OfficeLocationMap
+                            latitude={mapState.latitude}
+                            longitude={mapState.longitude}
+                            address={officeAddress}
+                            precision={mapState.precision}
+                            label={mapState.label}
+                            zoom={mapState.zoom}
+                            compact={true}
+                            showZoomControls={false}
+                            showFallbackLink={false}
+                            isApproximate={mapState.isApproximate}
+                            className="w-full h-full min-h-[240px] sm:min-h-[260px]"
+                          />
 
-                          {/* Tablet & Desktop full interactive red & white map */}
-                          <div className="hidden sm:block w-full h-full min-h-[268px] lg:min-h-[296px]">
-                            <OfficeLocationMap
-                              latitude={mapState.latitude}
-                              longitude={mapState.longitude}
-                              address={officeAddress}
-                              precision={mapState.precision}
-                              label={mapState.label}
-                              zoom={mapState.zoom}
-                              compact={false}
-                              showZoomControls={true}
-                              isApproximate={mapState.isApproximate}
-                              onExpand={() => setMapModalOpen(true)}
-                              className="w-full h-full min-h-[268px] lg:min-h-[296px]"
-                            />
-                          </div>
+                          {/* Full-card clickable overlay that opens free Google Maps directions (no nested <a>) */}
+                          <a
+                            href={googleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open directions to ${officeAddress} in Google Maps`}
+                            className="absolute inset-0 z-[450] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D52B1E] cursor-pointer"
+                          >
+                            <span className="sr-only">Open directions to {officeAddress}</span>
+                          </a>
+
+                          {/* Clean minimal red & white click indicator */}
+                          <span className="pointer-events-none absolute top-3.5 left-3.5 z-[460] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 group-hover:bg-[#D52B1E] text-[#B52015] group-hover:text-white border border-[#D52B1E]/25 text-[11px] font-ui font-bold uppercase tracking-wider shadow-sm transition-colors">
+                            <Navigation className="w-3 h-3 shrink-0" />
+                            <span>Directions</span>
+                          </span>
                         </div>
+                      </ScrollReveal>
 
-                        {/* RIGHT PANEL: High-Contrast Address Details & Free Directions */}
-                        <div className="flex-1 min-w-0 p-4 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 bg-white">
-                          <div className="space-y-2.5 sm:space-y-3.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF1F0] border border-[#D52B1E]/20 text-[10px] sm:text-xs font-ui font-bold uppercase tracking-wider text-[#B52015]">
-                                <MapPin className="w-3 h-3 shrink-0" />
-                                <span className="truncate">{channelName}</span>
+                      {/* SEPARATE REGISTERED OFFICE ADDRESS CARD — Same spacing & styling as all other cards */}
+                      <ScrollReveal delay={0.06 * (idx + 2)} className="h-full">
+                        <div className="bg-white/90 backdrop-blur-xs p-8 sm:p-10 border border-[#E5E3DC] rounded-3xl h-full flex flex-col justify-between space-y-6 group hover:border-[#121212] transition-all duration-300 shadow-xs hover:shadow-md">
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#4B5563]">
+                                {channelName}
                               </span>
+                              {renderChannelIcon(channelName, idx)}
                             </div>
 
-                            <p className="text-[13px] sm:text-lg lg:text-[19px] font-serif font-medium text-[#121212] leading-snug sm:leading-relaxed tracking-tight break-words">
+                            <p className="text-base sm:text-lg font-serif font-medium text-[#121212] leading-relaxed tracking-tight break-words">
                               {officeAddress}
                             </p>
 
-                            <p className="hidden sm:block text-sm text-[#4B5563] font-normal leading-relaxed">
+                            <p className="text-sm text-[#4B5563] font-normal leading-relaxed pt-1">
                               {card.desc || card.description || 'Registered office and official correspondence location.'}
                             </p>
-
-                            {mapState.hasCoords && mapState.isApproximate && (
-                              <p className="text-[11px] sm:text-xs text-[#526071] leading-snug">
-                                Pin shows approximate locality area. Use <span className="font-semibold text-[#B52015]">Directions</span> for turn-by-turn navigation.
-                              </p>
-                            )}
                           </div>
 
-                          <div className="pt-3 sm:pt-4 border-t border-[#E5E3DC] flex flex-wrap items-center gap-2 sm:gap-2.5">
-                            <a
-                              href={googleMapsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-[#D52B1E] hover:bg-[#B52015] text-white text-[11px] sm:text-xs font-ui font-semibold tracking-wide transition-colors shadow-xs"
-                            >
-                              <Navigation className="w-3.5 h-3.5 shrink-0" />
-                              <span>Directions</span>
-                            </a>
-
+                          <div className="pt-4 border-t border-[#E5E3DC]">
                             <button
                               type="button"
                               onClick={() => handleCopyAddress(officeAddress)}
-                              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-white hover:bg-[#FFF1F0] border border-[#D52B1E]/30 text-[#B52015] text-[11px] sm:text-xs font-ui font-semibold transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#121212] hover:text-[#B52015] transition-colors cursor-pointer"
                             >
                               {addressCopied ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 shrink-0" />
-                                  <span>Copied</span>
+                                  <Check className="w-3.5 h-3.5 text-[#00A859]" />
+                                  <span>Address Copied</span>
                                 </>
                               ) : (
                                 <>
-                                  <Copy className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="hidden sm:inline">Copy Address</span>
-                                  <span className="sm:hidden">Copy</span>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  <span>Copy Address</span>
                                 </>
                               )}
                             </button>
-
-                            {osmUrl && (
-                              <a
-                                href={osmUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hidden md:inline-flex items-center gap-1 px-2.5 py-2 text-xs font-ui font-semibold text-[#4B5563] hover:text-[#B52015] transition-colors"
-                              >
-                                <span>OSM</span>
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
                           </div>
                         </div>
-                      </article>
-                    </ScrollReveal>
+                      </ScrollReveal>
+                    </React.Fragment>
                   );
                 }
 
@@ -1118,110 +1067,6 @@ export default function Contact() {
           </div>
         </section>
       )}
-
-      {/* =========================================================================
-          FULL INTERACTIVE RED & WHITE MAP MODAL (Mobile tap & Desktop expand)
-          ========================================================================= */}
-      {mapModalOpen && (() => {
-        const modalOfficeAddress =
-          channelCards.find((c) => isOfficeChannel(c.channel || c.title))?.value || displayOffice;
-        const modalMapState = resolveOfficeMapState({ address: modalOfficeAddress, contact });
-        const modalGoogleUrl = buildGoogleMapsUrl({
-          address: modalOfficeAddress,
-          latitude: modalMapState.latitude,
-          longitude: modalMapState.longitude,
-          precision: modalMapState.precision,
-        });
-        const modalOsmUrl = modalMapState.hasCoords
-          ? buildOpenStreetMapUrl({
-              latitude: modalMapState.latitude,
-              longitude: modalMapState.longitude,
-              zoom: modalMapState.zoom,
-            })
-          : null;
-
-        return (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/65 backdrop-blur-xs"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Onecore Pharma Registered Office Map"
-            onClick={() => setMapModalOpen(false)}
-          >
-            <div
-              className="w-full max-w-3xl bg-white rounded-3xl overflow-hidden border border-[#D52B1E]/30 shadow-2xl flex flex-col max-h-[90vh]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-4 px-5 py-4 bg-[#FFF5F5] border-b border-[#D52B1E]/15">
-                <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-ui font-bold uppercase tracking-wider text-[#B52015]">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    Registered Office
-                  </span>
-                  <p className="text-xs sm:text-sm text-[#121212] font-medium mt-1 leading-snug">
-                    {modalOfficeAddress}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMapModalOpen(false)}
-                  aria-label="Close map modal"
-                  className="p-2 rounded-full bg-white border border-[#D52B1E]/25 text-[#B52015] hover:bg-[#D52B1E] hover:text-white transition-colors shrink-0 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="w-full h-[360px] sm:h-[440px]">
-                <OfficeLocationMap
-                  latitude={modalMapState.latitude}
-                  longitude={modalMapState.longitude}
-                  address={modalOfficeAddress}
-                  precision={modalMapState.precision}
-                  label={modalMapState.label}
-                  zoom={modalMapState.zoom}
-                  compact={false}
-                  showZoomControls={true}
-                  isApproximate={modalMapState.isApproximate}
-                  className="w-full h-full"
-                />
-              </div>
-
-              <div className="px-5 py-3.5 bg-white border-t border-[#E5E3DC] flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-[#4B5563]">
-                  {modalMapState.hasCoords
-                    ? modalMapState.isApproximate
-                      ? 'Approximate locality pin — open Directions for exact gate navigation.'
-                      : 'Interactive map powered by OpenStreetMap.'
-                    : 'Automatic pin lookup pending — open Directions to search this address.'}
-                </span>
-                <div className="flex items-center gap-2">
-                  {modalOsmUrl && (
-                    <a
-                      href={modalOsmUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#E5E3DC] hover:border-[#B52015] text-xs font-ui font-semibold text-[#121212] hover:text-[#B52015] transition-colors"
-                    >
-                      <span>OpenStreetMap</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  <a
-                    href={modalGoogleUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#D52B1E] hover:bg-[#B52015] text-white text-xs font-ui font-semibold transition-colors shadow-xs"
-                  >
-                    <Navigation className="w-3.5 h-3.5" />
-                    <span>Get Directions</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
 
     </div>
   );
