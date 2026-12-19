@@ -12,11 +12,17 @@ import {
   Globe,
   Image as ImageIcon,
   FileText,
+  Crosshair,
+  RotateCcw,
+  Loader2,
+  AlertTriangle,
 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { AdminCard } from '../../components/admin/AdminCard';
 import MediaSelectorModal from '../../components/admin/MediaSelectorModal';
+import OfficeLocationMap from '../../components/OfficeLocationMap';
 import { useAdminAuth } from '../../context/AdminAuthContext';
+import { parseValidCoordinates, normalizeAddressKey, buildGoogleMapsUrl } from '../../utils/mapLinks';
 
 export default function AdminSettings() {
   const { token, isAdmin } = useAdminAuth();
@@ -34,6 +40,13 @@ export default function AdminSettings() {
     safety_email: 'info@onecorepharma.in',
     phone: '8169255034',
     address: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
+    office_latitude: '19.4130425',
+    office_longitude: '72.8820803',
+    office_geocode_precision: 'locality',
+    office_geocode_label: 'Sativali, Tungareshwar Road, Vasai-Virar, Maharashtra 401208, India',
+    office_geocoded_address: '111/A, Part A, Kushal Mangal Industrial Estate, Survey No. 16, Tungareshwar Phata, Sativali, Vasai (East), Thane - 401208, Maharashtra',
+    office_map_zoom: '14',
+    office_pin_mode: 'auto',
     office_hours: '10 AM - 7 PM',
     default_seo_title: 'Onecore Pharma — Purposeful Formulations, Dependable Quality',
     default_seo_desc: 'Onecore Pharma is a modern pharmaceutical company developing purposeful formulations and healthcare solutions centered on patients and healthcare professionals.',
@@ -51,6 +64,8 @@ export default function AdminSettings() {
   });
 
   const [isSaving, setIsSaving] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+  const [mapFeedback, setMapFeedback] = useState(null);
   const [notification, setNotification] = useState(null);
   const [mediaCb, setMediaCb] = useState(null);
 
@@ -70,6 +85,10 @@ export default function AdminSettings() {
             }
             const apiContact = data.data.contactSettings || {};
 
+            const hasMapKeys =
+              Object.prototype.hasOwnProperty.call(map, 'office_latitude') ||
+              Object.prototype.hasOwnProperty.call(map, 'office_geocode_precision');
+
             setFormData((prev) => ({
               ...prev,
               ...map,
@@ -77,6 +96,13 @@ export default function AdminSettings() {
                 map.address && !/bio-innovation park|corporate headquarters,\s*mumbai|industrial area,\s*hyderabad/i.test(map.address)
                   ? map.address
                   : prev.address,
+              office_latitude: hasMapKeys ? (map.office_latitude || '') : prev.office_latitude,
+              office_longitude: hasMapKeys ? (map.office_longitude || '') : prev.office_longitude,
+              office_geocode_precision: hasMapKeys ? (map.office_geocode_precision || 'unresolved') : prev.office_geocode_precision,
+              office_geocode_label: hasMapKeys ? (map.office_geocode_label || '') : prev.office_geocode_label,
+              office_geocoded_address: hasMapKeys ? (map.office_geocoded_address || '') : prev.office_geocoded_address,
+              office_map_zoom: hasMapKeys ? (map.office_map_zoom || '14') : prev.office_map_zoom,
+              office_pin_mode: map.office_geocode_precision === 'manual' ? 'manual' : 'auto',
               general_email: map.general_email || map.contact_email || apiContact.email || prev.general_email,
               phone: map.phone || map.contact_phone || apiContact.phone || prev.phone,
               office_hours: map.office_hours || map.contact_hours || apiContact.business_hours || prev.office_hours,
@@ -109,7 +135,44 @@ export default function AdminSettings() {
       });
 
       if (res.ok) {
-        setNotification({ type: 'success', message: 'Site and Contact settings saved to MySQL database successfully.' });
+        const result = await res.json().catch(() => ({}));
+        const mapSync = result.mapSync;
+        if (mapSync) {
+          if (mapSync.status === 'geocoded' || mapSync.status === 'manual' || mapSync.status === 'unchanged') {
+            setFormData((prev) => ({
+              ...prev,
+              office_latitude: mapSync.latitude != null ? String(mapSync.latitude) : '',
+              office_longitude: mapSync.longitude != null ? String(mapSync.longitude) : '',
+              office_geocode_precision: mapSync.precision || prev.office_geocode_precision,
+              office_geocode_label: mapSync.label || prev.office_geocode_label,
+              office_geocoded_address: prev.address,
+              office_map_zoom: mapSync.zoom ? String(mapSync.zoom) : prev.office_map_zoom,
+              office_pin_mode: mapSync.precision === 'manual' ? 'manual' : 'auto',
+            }));
+          } else if (mapSync.status === 'unresolved') {
+            setFormData((prev) => ({
+              ...prev,
+              office_latitude: '',
+              office_longitude: '',
+              office_geocode_precision: 'unresolved',
+              office_geocode_label: '',
+              office_geocoded_address: '',
+              office_pin_mode: 'auto',
+            }));
+          }
+        }
+
+        const isUnresolved = mapSync?.status === 'unresolved';
+        setNotification({
+          type: isUnresolved ? 'warning' : 'success',
+          message: isUnresolved
+            ? 'Settings saved, but automatic map lookup could not locate this address. Drag/paste exact coordinates below so the Contact map pin updates.'
+            : mapSync?.status === 'geocoded'
+            ? `Settings saved and map pin re-located (${mapSync.precision} match).`
+            : mapSync?.status === 'manual'
+            ? 'Settings saved with your exact manual map pin.'
+            : 'Site and Contact settings saved to MySQL database successfully.',
+        });
       } else {
         const errData = await res.json();
         setNotification({ type: 'error', message: errData.message || 'Failed to update settings.' });
@@ -124,6 +187,114 @@ export default function AdminSettings() {
 
   const set = (key) => (e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }));
 
+  const handleAddressChange = (e) => {
+    const nextAddress = e.target.value;
+    setFormData((prev) => ({
+      ...prev,
+      address: nextAddress,
+      office_pin_mode:
+        normalizeAddressKey(nextAddress) === normalizeAddressKey(prev.office_geocoded_address)
+          ? prev.office_pin_mode
+          : 'auto',
+    }));
+    setMapFeedback(null);
+  };
+
+  const handleAutoLocate = async () => {
+    if (!formData.address || !formData.address.trim()) {
+      setMapFeedback({ type: 'error', message: 'Enter an office address first.' });
+      return;
+    }
+    setIsLocating(true);
+    setMapFeedback(null);
+    try {
+      const res = await fetch('/api/settings/geocode', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ address: formData.address.trim() }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || 'Geocoding failed.');
+      }
+      if (result.data?.found) {
+        setFormData((prev) => ({
+          ...prev,
+          office_latitude: String(result.data.latitude),
+          office_longitude: String(result.data.longitude),
+          office_geocode_precision: result.data.precision,
+          office_geocode_label: result.data.label || '',
+          office_geocoded_address: prev.address.trim(),
+          office_map_zoom: String(result.data.zoom || 14),
+          office_pin_mode: 'force_auto',
+        }));
+        setMapFeedback({
+          type: result.data.precision === 'exact' || result.data.precision === 'street' ? 'success' : 'info',
+          message: `Located (${result.data.precision} match): ${result.data.label}. Drag the pin to fine-tune, then click Save Site Settings.`,
+        });
+      } else {
+        setFormData((prev) => ({
+          ...prev,
+          office_latitude: '',
+          office_longitude: '',
+          office_geocode_precision: 'unresolved',
+          office_geocode_label: '',
+          office_geocoded_address: '',
+          office_pin_mode: 'auto',
+        }));
+        setMapFeedback({
+          type: 'error',
+          message: result.data?.message || 'Could not find this address automatically. Enter Latitude & Longitude manually.',
+        });
+      }
+    } catch (err) {
+      setMapFeedback({ type: 'error', message: err.message || 'Could not reach geocoding service.' });
+    } finally {
+      setIsLocating(false);
+    }
+  };
+
+  const handlePinMove = ({ latitude, longitude }) => {
+    setFormData((prev) => ({
+      ...prev,
+      office_latitude: String(latitude),
+      office_longitude: String(longitude),
+      office_geocode_precision: 'manual',
+      office_geocode_label: 'Custom pinned office location',
+      office_geocoded_address: prev.address,
+      office_map_zoom: prev.office_map_zoom || '16',
+      office_pin_mode: 'manual',
+    }));
+    setMapFeedback({
+      type: 'success',
+      message: `Manual pin updated to ${latitude}, ${longitude}. Click Save Site Settings to publish.`,
+    });
+  };
+
+  const handleManualCoordInput = (field) => (e) => {
+    const val = e.target.value;
+    setFormData((prev) => {
+      const next = { ...prev, [field]: val };
+      if (parseValidCoordinates(next.office_latitude, next.office_longitude)) {
+        next.office_geocode_precision = 'manual';
+        next.office_geocode_label = 'Custom pinned office location';
+        next.office_geocoded_address = prev.address;
+        next.office_pin_mode = 'manual';
+      }
+      return next;
+    });
+  };
+
+  const previewCoords = parseValidCoordinates(formData.office_latitude, formData.office_longitude);
+  const addressChangedSinceGeocode =
+    normalizeAddressKey(formData.address) !== normalizeAddressKey(formData.office_geocoded_address);
+  const effectivePreviewPrecision = addressChangedSinceGeocode
+    ? 'stale'
+    : formData.office_geocode_precision || 'locality';
+
   return (
     <AdminLayout
       title="Site Settings & Contact Configuration"
@@ -134,6 +305,8 @@ export default function AdminSettings() {
           className={`p-4 rounded-xl border flex items-center justify-between text-xs ${
             notification.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : notification.type === 'warning'
+              ? 'bg-amber-50 border-amber-200 text-amber-900'
               : 'bg-rose-50 border-rose-200 text-rose-800'
           }`}
         >
@@ -264,9 +437,188 @@ export default function AdminSettings() {
               <textarea
                 rows={2}
                 value={formData.address}
-                onChange={set('address')}
+                onChange={handleAddressChange}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75] resize-y"
               />
+            </div>
+
+            {/* Free Map Pin Preview & Geocoding Sync */}
+            <div className="md:col-span-3 p-4 rounded-xl border border-[#D52B1E]/20 bg-[#FFF9F9] space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+                    <MapPin size={14} className="text-[#D52B1E]" />
+                    <span>Contact Page Map Pin (Free OpenStreetMap)</span>
+                  </span>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Saving a new address automatically re-locates the map pin via free OpenStreetMap Nominatim. Drag or click the map below to fine-tune the exact gate location.
+                  </p>
+                </div>
+
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                    addressChangedSinceGeocode
+                      ? 'bg-amber-50 border-amber-300 text-amber-900'
+                      : effectivePreviewPrecision === 'manual' || effectivePreviewPrecision === 'exact'
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                      : effectivePreviewPrecision === 'unresolved'
+                      ? 'bg-rose-50 border-rose-300 text-rose-800'
+                      : 'bg-white border-[#D52B1E]/30 text-[#B52015]'
+                  }`}
+                >
+                  {addressChangedSinceGeocode
+                    ? 'Pending Re-locate'
+                    : effectivePreviewPrecision === 'manual'
+                    ? 'Manual Exact Pin'
+                    : effectivePreviewPrecision === 'exact'
+                    ? 'Exact Match'
+                    : effectivePreviewPrecision === 'street'
+                    ? 'Street Match'
+                    : effectivePreviewPrecision === 'locality'
+                    ? 'Approx. Locality'
+                    : effectivePreviewPrecision === 'postal'
+                    ? 'Approx. Postal Area'
+                    : 'Not Located'}
+                </span>
+              </div>
+
+              {addressChangedSinceGeocode && (
+                <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                  <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-700" />
+                  <span>
+                    Address changed since last map lookup. Click <strong>Auto-Locate from Address</strong> to preview now, or click <strong>Save Site Settings</strong> to update automatically (if lookup fails, the Contact page hides the stale pin safely).
+                  </span>
+                </div>
+              )}
+
+              {mapFeedback && (
+                <div
+                  className={`p-2.5 rounded-lg border text-[11px] ${
+                    mapFeedback.type === 'success'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      : mapFeedback.type === 'info'
+                      ? 'bg-sky-50 border-sky-200 text-sky-900'
+                      : 'bg-rose-50 border-rose-200 text-rose-800'
+                  }`}
+                >
+                  {mapFeedback.message}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                {/* Interactive Admin Map Preview */}
+                <div className="lg:col-span-7 h-[220px] rounded-xl overflow-hidden border border-[#D52B1E]/25 bg-white">
+                  <OfficeLocationMap
+                    latitude={previewCoords && !addressChangedSinceGeocode ? previewCoords.latitude : null}
+                    longitude={previewCoords && !addressChangedSinceGeocode ? previewCoords.longitude : null}
+                    address={formData.address}
+                    precision={effectivePreviewPrecision}
+                    label={formData.office_geocode_label}
+                    zoom={parseInt(formData.office_map_zoom, 10) || 14}
+                    draggablePin={Boolean(previewCoords && !addressChangedSinceGeocode)}
+                    onPinMove={handlePinMove}
+                    isApproximate={
+                      effectivePreviewPrecision === 'locality' || effectivePreviewPrecision === 'postal'
+                    }
+                    className="w-full h-full"
+                  />
+                </div>
+
+                {/* Controls & Optional Exact Lat/Lng Override */}
+                <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1">
+                          Latitude
+                        </label>
+                        <input
+                          type="number"
+                          step="any"
+                          min="-90"
+                          max="90"
+                          value={formData.office_latitude}
+                          onChange={handleManualCoordInput('office_latitude')}
+                          placeholder="e.g. 19.41304"
+                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-[#D52B1E] focus:ring-1 focus:ring-[#D52B1E]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-600 font-medium mb-1">
+                          Longitude
+                        </label>
+                        <input
+                          type="number"
+                          step="any"
+                          min="-180"
+                          max="180"
+                          value={formData.office_longitude}
+                          onChange={handleManualCoordInput('office_longitude')}
+                          placeholder="e.g. 72.88208"
+                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-[#D52B1E] focus:ring-1 focus:ring-[#D52B1E]"
+                        />
+                      </div>
+                    </div>
+
+                    {formData.office_geocode_label && !addressChangedSinceGeocode && (
+                      <p className="text-[11px] text-slate-600 leading-snug">
+                        <strong className="text-slate-800">Resolved:</strong> {formData.office_geocode_label}
+                      </p>
+                    )}
+
+                    <p className="text-[10px] text-slate-500 leading-snug">
+                      Tip: Right-click your building on Google Maps to copy exact coordinates and paste them above — 100% free, zero API key.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAutoLocate}
+                      disabled={isLocating}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D52B1E] hover:bg-[#B52015] text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                    >
+                      {isLocating ? (
+                        <>
+                          <Loader2 size={13} className="animate-spin" />
+                          <span>Locating...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Crosshair size={13} />
+                          <span>Auto-Locate</span>
+                        </>
+                      )}
+                    </button>
+
+                    {formData.office_geocode_precision === 'manual' && (
+                      <button
+                        type="button"
+                        onClick={handleAutoLocate}
+                        disabled={isLocating}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors"
+                      >
+                        <RotateCcw size={12} />
+                        <span>Reset to Auto</span>
+                      </button>
+                    )}
+
+                    <a
+                      href={buildGoogleMapsUrl({
+                        address: formData.address,
+                        latitude: previewCoords?.latitude,
+                        longitude: previewCoords?.longitude,
+                        precision: effectivePreviewPrecision,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#B52015] hover:underline"
+                    >
+                      <span>Check in Maps</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </AdminCard>

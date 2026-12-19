@@ -107,6 +107,35 @@ app.get('/api/health/db', async (req, res) => {
 // Security & Middlewares
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+      imgSrc: [
+        "'self'",
+        'data:',
+        'blob:',
+        'https://*.basemaps.cartocdn.com',
+        'https://tile.openstreetmap.org',
+        'https://*.tile.openstreetmap.org',
+        'https://www.google-analytics.com',
+      ],
+      mediaSrc: ["'self'", 'data:', 'blob:'],
+      connectSrc: [
+        "'self'",
+        'https://www.google-analytics.com',
+        'https://*.analytics.google.com',
+        'https://*.basemaps.cartocdn.com',
+        'https://tile.openstreetmap.org',
+        'https://*.tile.openstreetmap.org',
+      ],
+      frameSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+    },
+  },
 }));
 
 // Normalize duplicate /uploads/uploads/ URLs

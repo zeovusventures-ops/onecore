@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { siteSettings as staticSettings } from '../data/siteSettings';
+import { normalizeAddressKey, parseValidCoordinates } from '../utils/mapLinks';
 
 export function useSettings() {
   const [contact, setContact] = useState(staticSettings.contact);
@@ -38,6 +39,43 @@ export function useSettings() {
               ? map.address
               : staticSettings.contact.address;
 
+          const hasSavedCoordsKey =
+            Object.prototype.hasOwnProperty.call(map, 'office_latitude') ||
+            Object.prototype.hasOwnProperty.call(map, 'office_geocode_precision');
+          const apiCoords = parseValidCoordinates(map.office_latitude, map.office_longitude);
+          const apiPrecision = map.office_geocode_precision || '';
+          const isStaticAddress =
+            normalizeAddressKey(resolvedAddress) === normalizeAddressKey(staticSettings.contact.address);
+
+          let resolvedLocation = {
+            office_latitude: null,
+            office_longitude: null,
+            office_geocode_precision: 'unresolved',
+            office_geocode_label: '',
+            office_geocoded_address: '',
+            office_map_zoom: 14,
+          };
+
+          if (hasSavedCoordsKey) {
+            resolvedLocation = {
+              office_latitude: apiCoords ? apiCoords.latitude : null,
+              office_longitude: apiCoords ? apiCoords.longitude : null,
+              office_geocode_precision: apiPrecision || (apiCoords ? 'locality' : 'unresolved'),
+              office_geocode_label: map.office_geocode_label || '',
+              office_geocoded_address: map.office_geocoded_address || '',
+              office_map_zoom: parseInt(map.office_map_zoom, 10) || 14,
+            };
+          } else if (isStaticAddress) {
+            resolvedLocation = {
+              office_latitude: staticSettings.contact.office_latitude,
+              office_longitude: staticSettings.contact.office_longitude,
+              office_geocode_precision: staticSettings.contact.office_geocode_precision,
+              office_geocode_label: staticSettings.contact.office_geocode_label,
+              office_geocoded_address: staticSettings.contact.office_geocoded_address,
+              office_map_zoom: staticSettings.contact.office_map_zoom,
+            };
+          }
+
           setContact({
             ...staticSettings.contact,
             general_email: map.general_email || map.contact_email || apiContact.email || staticSettings.contact.general_email,
@@ -48,6 +86,7 @@ export function useSettings() {
             phone: map.phone || map.contact_phone || apiContact.phone || staticSettings.contact.phone,
             office_hours: map.office_hours || map.contact_hours || apiContact.business_hours || staticSettings.contact.office_hours,
             address: resolvedAddress,
+            ...resolvedLocation,
           });
 
           setSiteSettings({

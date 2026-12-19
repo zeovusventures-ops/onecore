@@ -1,4 +1,5 @@
 import { query } from '../config/db.js';
+import { syncOfficeCoordinates } from '../services/geocodingService.js';
 
 // Canonical section key normalization map to eliminate duplicate / repeating sections
 export const CANONICAL_SECTION_ALIASES = {
@@ -1527,7 +1528,8 @@ export const updatePageSection = async (req, res, next) => {
       }
     }
 
-    // Keep global site_settings.address synced when Contact coordinates section is updated
+    // Keep global site_settings.address and map coordinates synced when Contact coordinates section is updated
+    let mapSync = null;
     try {
       const [updatedSection] = await query('SELECT section_key, body, items_json FROM page_sections WHERE id = ? LIMIT 1', [id]);
       if (updatedSection && ['direct_channels', 'contact_info_cards'].includes((updatedSection.section_key || '').toLowerCase())) {
@@ -1548,6 +1550,7 @@ export const updatePageSection = async (req, res, next) => {
              ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
             [syncAddr.trim()]
           );
+          mapSync = await syncOfficeCoordinates({ address: syncAddr.trim() });
         }
       }
     } catch (syncErr) {
@@ -1557,6 +1560,7 @@ export const updatePageSection = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'Page section updated successfully.',
+      mapSync,
     });
   } catch (error) {
     next(error);

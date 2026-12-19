@@ -1,4 +1,20 @@
 import { query } from '../config/db.js';
+import {
+  geocodeAddress,
+  syncOfficeCoordinates,
+  isDummyAddress,
+  validateCoordinates,
+} from '../services/geocodingService.js';
+
+const LOCATION_MANAGED_KEYS = new Set([
+  'office_latitude',
+  'office_longitude',
+  'office_geocode_precision',
+  'office_geocode_label',
+  'office_geocoded_address',
+  'office_map_zoom',
+  'office_pin_mode',
+]);
 
 export const getSettings = async (req, res, next) => {
   try {
@@ -31,8 +47,39 @@ export const getSettings = async (req, res, next) => {
   }
 };
 
-const isDummyAddress = (val) =>
-  !val || /industrial area,\s*hyderabad|bio-innovation park|corporate headquarters,\s*mumbai/i.test(String(val));
+export const geocodeOfficeAddress = async (req, res, next) => {
+  try {
+    const { address } = req.body || {};
+    if (!address || typeof address !== 'string' || !address.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide an address to locate.',
+      });
+    }
+
+    const result = await geocodeAddress(address.trim());
+    if (!result.found) {
+      return res.status(200).json({
+        success: true,
+        data: {
+          found: false,
+          precision: 'unresolved',
+          latitude: null,
+          longitude: null,
+          label: '',
+          message: result.error || 'Could not locate this address automatically. You can set the pin manually on the map.',
+        },
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 /**
  * Keeps the Contact page `direct_channels` (`REGISTERED OFFICE`) card synced
@@ -100,6 +147,7 @@ export const updateSettings = async (req, res, next) => {
     }
 
     for (const [key, val] of Object.entries(settings)) {
+      if (LOCATION_MANAGED_KEYS.has(key)) continue;
       const stringValue = typeof val === 'object' ? JSON.stringify(val) : String(val ?? '');
       await query(
         `INSERT INTO site_settings (setting_key, setting_value)
@@ -109,13 +157,27 @@ export const updateSettings = async (req, res, next) => {
       );
     }
 
+    let mapSync = null;
     if (settings.address) {
       await syncAddressToContactSection(settings.address);
+      const isManualPin =
+        settings.office_pin_mode === 'manual' &&
+        Boolean(validateCoordinates(settings.office_latitude, settings.office_longitude));
+      mapSync = await syncOfficeCoordinates({
+        address: settings.address,
+        latitude: settings.office_latitude,
+        longitude: settings.office_longitude,
+        label: settings.office_geocode_label,
+        mapZoom: settings.office_map_zoom,
+        isManual: isManualPin,
+        forceGeocode: settings.office_pin_mode === 'force_auto',
+      });
     }
 
     return res.status(200).json({
       success: true,
       message: 'Settings updated successfully.',
+      mapSync,
     });
   } catch (error) {
     next(error);
@@ -179,13 +241,27 @@ export const updateContactSettings = async (req, res, next) => {
       );
     }
 
+    let mapSync = null;
     if (mainAddress) {
       await syncAddressToContactSection(mainAddress);
+      const isManualPin =
+        req.body.office_pin_mode === 'manual' &&
+        Boolean(validateCoordinates(req.body.office_latitude, req.body.office_longitude));
+      mapSync = await syncOfficeCoordinates({
+        address: mainAddress,
+        latitude: req.body.office_latitude,
+        longitude: req.body.office_longitude,
+        label: req.body.office_geocode_label,
+        mapZoom: req.body.office_map_zoom,
+        isManual: isManualPin,
+        forceGeocode: req.body.office_pin_mode === 'force_auto',
+      });
     }
 
     return res.status(200).json({
       success: true,
       message: 'Contact settings updated successfully.',
+      mapSync,
     });
   } catch (error) {
     next(error);

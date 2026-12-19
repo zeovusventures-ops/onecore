@@ -71,7 +71,7 @@ export default function Footer() {
                 alt="Onecore Pharma"
                 className="h-10 sm:h-11 md:h-12 w-auto object-contain brightness-0 invert"
               />
-              <span className="text-[11px] sm:text-xs md:text-[13px] font-extrabold uppercase tracking-[0.25em] text-black block pt-2">
+              <span className="text-[11px] sm:text-xs md:text-[13px] font-extrabold uppercase tracking-[0.25em] text-white block pt-2">
                 PRESCRIBING A BETTER TOMORROW
               </span>
             </Link>

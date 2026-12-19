@@ -661,6 +661,13 @@ function SectionEditorPanel({ section, onSave, onCancel, onOpenMedia }) {
                 placeholder="e.g. 111/A, Part A, Kushal Mangal Industrial Estate, Vasai (East), Thane - 401208, Maharashtra"
                 className="w-full bg-white border border-amber-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0D5C75] focus:ring-1 focus:ring-[#0D5C75]"
               />
+              <p className="text-[11px] text-amber-800 mt-1">
+                Saving a new address automatically syncs to Site Settings and re-locates the Contact Us map pin via free OpenStreetMap. To drag or set exact pin coordinates manually, open{' '}
+                <Link to="/admin/settings" className="font-semibold underline hover:text-amber-950">
+                  Site Settings
+                </Link>
+                .
+              </p>
             </div>
 
             <div>
